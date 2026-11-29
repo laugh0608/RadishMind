@@ -5,6 +5,7 @@
 ## 入口
 
 - [文档入口](docs/README.md)
+- [架构与进度图（单文件 HTML，下载后用浏览器打开）](docs/architecture/architecture-map.html)
 - [当前推进焦点](docs/radishmind-current-focus.md)
 - [产品范围与目标](docs/radishmind-product-scope.md)
 - [系统架构](docs/radishmind-architecture.md)

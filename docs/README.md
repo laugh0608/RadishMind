@@ -14,6 +14,7 @@
 
 | 要回答的问题 | 优先阅读 |
 | --- | --- |
+| 全项目有哪些模块、谁依赖谁、各自交付到哪一步 | [架构与进度图（HTML）](architecture/architecture-map.html) |
 | 今天推进什么、有什么阻塞 | [当前推进焦点](radishmind-current-focus.md) |
 | 项目为谁服务、要完成什么任务 | [产品范围与目标](radishmind-product-scope.md) |
 | 哪些能力已实现、在哪种环境验证 | [能力矩阵](radishmind-capability-matrix.md) |

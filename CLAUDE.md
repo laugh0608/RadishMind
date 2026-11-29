@@ -92,6 +92,7 @@
 - 日常仓库级验证优先使用 `./scripts/check-repo.sh --fast`、`./scripts/check-repo-fast.sh` 或对应 PowerShell 入口。
 - 改动较大、发布前，或影响评测、治理口径、协议、架构、阶段边界与文档真相源时，补跑全量 `check-repo`；快速模式不替代最终门禁。
 - 修改架构、协议、目录职责、阶段范围、协作方式或工作流时，同步更新对应 `docs/` 真相源；本周重要推进写入周志。
+- 模块归属、上下游或交付状态变化时，同步更新[架构与进度图](docs/architecture/architecture-map.html)。每周收工按[导图同步约定](docs/agent-collaboration.md#architecture-map-sync)复核全图。
 - 历史细节、完整实验观察和长命令输出进入周志、任务卡、manifest、summary 或 run record，不复制进入口文档。
 
 ## Git 约束

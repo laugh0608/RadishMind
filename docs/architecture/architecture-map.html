@@ -1,0 +1,1483 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:,">
+  <title>RadishMind · 架构与进度图</title>
+  <style>
+    /* 单文件离线文档，内嵌 Family UI Workbench 中用到的语义色。 */
+    :root {
+      --rd-bg-app: #f7f4ee; --rd-bg-surface: #fffdf8; --rd-bg-muted: #f3eee5;
+      --rd-bg-canvas: #f9f6f0; --rd-text-primary: #2f2a25; --rd-text-secondary: #6a5c4f;
+      --rd-text-on-brand: #fffdf8; --rd-border-soft: rgba(136,99,73,.16); --rd-border-strong: rgba(136,99,73,.30);
+      --rd-brand-primary: #5d6c57; --rd-brand-soft: rgba(120,164,150,.16); --rd-action-primary: #435c74;
+      --rd-action-soft: rgba(67,92,116,.12); --rd-state-success: #4f9c83; --rd-state-warning: #b5826d;
+      --rd-state-neutral: #6e736d; --rd-accent-rouge: #b24057; --rd-accent-purple: #846992; --rd-accent-earth: #886349;
+      --rm-wire: color-mix(in srgb, var(--rd-brand-primary) 52%, var(--rd-bg-canvas));
+      font: 15px/1.55 Inter, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--rd-text-primary); background: var(--rd-bg-app);
+    }
+    * { box-sizing: border-box; }
+    body, h1, h2, h3, p { margin: 0; }
+    a { color: var(--rd-action-primary); text-underline-offset: 3px; }
+    button, input, select { font: inherit; color: inherit; }
+    button, select, summary { cursor: pointer; }
+    button { background: var(--rd-bg-surface); border: 1px solid var(--rd-border-strong); border-radius: 6px; }
+    button:hover:not(:disabled), select:hover { border-color: var(--rd-brand-primary); }
+    button:disabled { opacity: .45; cursor: default; }
+    :focus-visible { outline: 2px solid var(--rd-action-primary); outline-offset: 2px; }
+    header { background: var(--rd-bg-surface); border-bottom: 1px solid var(--rd-border-soft); }
+    .wrap { width: min(100%, 1760px); padding-inline: clamp(14px, 3vw, 54px); margin-inline: auto; }
+    .mast { display: flex; gap: 16px; align-items: center; min-height: 51px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font: 750 20px/1.1 Inter, system-ui, sans-serif; letter-spacing: -.055em; }
+    .mark { display: inline-grid; grid-template-columns: 7px 7px; gap: 2px; transform: rotate(-5deg); }
+    .mark i { width: 7px; height: 7px; border-radius: 2px; background: var(--rd-brand-primary); }
+    .mark i:last-child { background: var(--rd-accent-earth); border-bottom-right-radius: 6px; }
+    .mast nav { display: flex; flex-wrap: wrap; gap: 14px; margin-left: auto; font-size: 13px; }
+    .mast a { text-decoration: none; color: var(--rd-text-secondary); }
+    .mast a:hover, .source:hover { text-decoration: underline; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-block: 24px 18px; }
+    h1 { font-size: clamp(28px, 3vw, 44px); line-height: 1.18; letter-spacing: -.045em; }
+    .intro p { margin-top: 7px; color: var(--rd-text-secondary); font-size: 14px; }
+    .stamp { font-size: 12px; color: var(--rd-text-secondary); white-space: nowrap; }
+    time, #scale, #count { font-variant-numeric: tabular-nums; }
+    .workspace { border: 1px solid var(--rd-border-strong); border-radius: 12px; overflow: hidden; background: var(--rd-bg-surface); }
+    .toolbar, .board-head { display: flex; align-items: center; gap: 8px; }
+    .toolbar { flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--rd-border-strong); }
+    .toolbar > *, .board-head button { min-height: 34px; font-size: 13px; }
+    .toolbar button, select { padding: 5px 12px; }
+    .toolbar .mainline { margin-left: auto; background: var(--rd-brand-primary); border-color: var(--rd-brand-primary); color: var(--rd-text-on-brand); }
+    .search { position: relative; width: clamp(180px, 24vw, 380px); }
+    .search::before { content: ""; position: absolute; top: 10px; left: 11px; width: 9px; height: 9px; border: 1.6px solid var(--rd-text-secondary); border-radius: 50%; pointer-events: none; }
+    .search::after { content: ""; position: absolute; top: 21px; left: 21px; width: 6px; border-top: 1.6px solid var(--rd-text-secondary); transform: rotate(45deg); pointer-events: none; }
+    input, select { border: 1px solid var(--rd-border-strong); background: var(--rd-bg-surface); border-radius: 6px; }
+    input { width: 100%; min-height: 34px; padding: 5px 10px 5px 35px; }
+    .panes { display: grid; grid-template-columns: minmax(0,1fr) clamp(264px, 24vw, 360px); }
+    .board { min-width: 0; }
+    .board-head { height: 43px; padding-inline: 16px; border-bottom: 1px solid var(--rd-border-soft); }
+    .board-head strong { font-size: 14px; }
+    #count { margin-right: auto; color: var(--rd-text-secondary); font-size: 12px; }
+    .board-head button { min-width: 30px; min-height: 27px; padding: 0 5px; font-size: 17px; }
+    #scale { min-width: 40px; text-align: center; font: 12px ui-monospace, monospace; }
+    #viewport { height: clamp(420px, calc(100dvh - 292px), 980px); overflow: auto; overscroll-behavior: contain; background: var(--rd-bg-canvas); }
+    #diagram { display: flex; width: max-content; min-width: 100%; min-height: 100%; justify-content: center; align-items: center; padding: 20px; }
+    .group, .branch { display: flex; align-items: center; }
+    .children { --arm: 19px; display: grid; position: relative; padding-left: var(--arm); }
+    .branch { position: relative; padding: 4px 0 4px var(--arm); }
+    .children::before, .branch::before { content: ""; position: absolute; left: 0; top: 50%; width: var(--arm); border-top: 1px solid var(--rm-wire); }
+    .branch::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--rm-wire); }
+    .branch:first-child::after { top: 50%; }
+    .branch:last-child::after { bottom: 50%; }
+    .branch:only-child::after { display: none; }
+    .card { display: flex; width: 195px; flex: none; border: 1px solid var(--rd-border-strong); border-radius: 7px; background: var(--rd-bg-surface); }
+    .card.selected { outline: 2px solid var(--rd-action-primary); outline-offset: 2px; }
+    .card.root { width: 147px; background: var(--rd-brand-primary); color: var(--rd-text-on-brand); border-color: var(--rd-brand-primary); }
+    .card.group-card { width: 172px; background: var(--rd-bg-muted); }
+    .card.ancestor { background: var(--rd-bg-muted); }
+    .card.root.ancestor { background: var(--rd-brand-primary); }
+    .pick, .fold { color: inherit; border: none; background: transparent; }
+    .pick { min-width: 0; flex: 1; padding: 8px 10px; text-align: left; }
+    .pick strong { display: block; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+    .card-stage { display: block; font-size: 11px; line-height: 1.4; color: var(--rd-text-secondary); }
+    .root .card-stage { color: inherit; }
+    .pick:hover, .fold:hover { background: var(--rd-brand-soft); }
+    .fold { width: 28px; font: 17px ui-monospace, monospace; border-radius: 0 6px 6px 0; border-left: 1px solid var(--rd-border-soft); }
+    .root .fold { border-color: currentColor; }
+    .state { display: inline-flex; align-items: center; gap: 6px; color: var(--rd-text-secondary); font-size: 11px; line-height: 1.4; }
+    .state::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--tone); border: 1px solid var(--rd-border-strong); }
+    .root .state { color: inherit; }
+    #detail { padding: 18px 18px 24px; border-left: 1px solid var(--rd-border-strong); overflow: auto; max-height: calc(clamp(420px, 100dvh - 292px, 980px) + 43px); }
+    .path, .section h3 { font-size: 12px; color: var(--rd-text-secondary); }
+    #detail h2 { margin: 7px 0; font-size: clamp(20px, 2vw, 28px); line-height: 1.3; overflow-wrap: anywhere; }
+    #detail .state { background: var(--rd-bg-muted); border-radius: 4px; padding: 3px 7px; }
+    .stage { margin-top: 10px; font-size: 14px; color: var(--rd-brand-primary); font-weight: 650; }
+    .note { margin-top: 6px; font-size: 14px; }
+    .section { border-top: 1px solid var(--rd-border-soft); margin-top: 16px; padding-top: 11px; }
+    .section h3 { margin-bottom: 7px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { padding: 4px 8px; font-size: 12px; text-align: left; }
+    .relation { display: grid; width: 100%; text-align: left; padding: 5px 8px; margin-block: 4px; color: var(--rd-action-primary); font-size: 13px; }
+    .relation small { color: var(--rd-text-secondary); font-size: 11px; }
+    .source { display: block; padding-block: 3px; font-size: 13px; overflow-wrap: anywhere; text-decoration: none; }
+    .empty { color: var(--rd-text-secondary); text-align: center; }
+    footer { padding-block: 10px 20px; color: var(--rd-text-secondary); font-size: 12px; }
+    footer p, #legend { margin-top: 6px; }
+    #legend { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+    #legend .state { font-size: 12px; }
+    .mobile-back { display: none; }
+    @media (max-width: 760px) {
+      .mast { min-height: 44px; gap: 8px; }
+      .mast nav { gap: 8px; font-size: 12px; }
+      .intro { display: block; padding-block: 16px 12px; }
+      .stamp { margin-top: 6px; }
+      .toolbar { padding: 9px; gap: 6px; }
+      .search { flex: 1 1 54%; }
+      .toolbar button { padding-inline: 9px; }
+      .panes { display: block; }
+      #viewport { height: 50dvh; min-height: 285px; }
+      #detail { max-height: none; border-left: none; border-top: 1px solid var(--rd-border-strong); }
+      .mobile-back { display: inline; float: right; font-size: 12px; }
+      .children { --arm: 13px; }
+      #diagram { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="mast wrap">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>RadishMind</div>
+    <nav aria-label="项目文档"><a href="../radishmind-architecture.md">系统架构</a><a href="../radishmind-capability-matrix.md">能力矩阵</a><a href="../radishmind-current-focus.md">当前焦点</a></nav>
+  </div></header>
+  <main class="wrap">
+    <div class="intro"><div><h1>架构与进度图</h1><p>沿树枝查看模块归属，选择节点追踪上下游、交付阶段与验收依据。</p></div>
+      <div class="stamp">最近复核 <time datetime="2026-11-29">2026-11-29</time></div></div>
+    <div class="workspace">
+      <div class="toolbar" role="group" aria-label="查找模块">
+        <label class="search"><input id="search" type="search" aria-label="搜索模块、阶段或代码路径" placeholder="搜索模块、阶段或代码路径"></label>
+        <select id="filter" aria-label="筛选节点状态"><option value="">全部状态</option></select>
+        <button id="overview">返回总览</button><button id="expand">展开全树</button>
+        <button class="mainline" id="focus-node">定位当前主线 ↗</button>
+      </div>
+      <div class="panes">
+        <section class="board" aria-label="模块归属树">
+          <div class="board-head"><strong>模块树</strong><span id="count" aria-live="polite"></span>
+            <button id="minus" aria-label="缩小">−</button><span id="scale">100%</span><button id="plus" aria-label="放大">+</button></div>
+          <div id="viewport" tabindex="0" aria-label="模块树，可横向和纵向滚动"><div id="diagram"></div></div>
+        </section>
+        <aside id="detail" aria-label="当前节点详情" tabindex="-1"></aside>
+      </div>
+    </div>
+    <noscript>请启用 JavaScript 查看交互树，或阅读页首的系统架构、能力矩阵与当前焦点。</noscript>
+  </main>
+  <footer class="wrap"><details><summary>状态口径与同步约定</summary><div id="legend"></div>
+    <p>节点状态只概括所列阶段和环境。上下游标明传递的资料、调用或阶段前提，下游由上游关系反向生成。可复制单个 HTML 离线浏览；查阅依据时请保留仓库目录结构。</p>
+    <p>模块变更随交付同步，每周收工复核。<a href="../agent-collaboration.md#architecture-map-sync">查看同步约定 ↗</a></p>
+  </details></footer>
+  <!-- 节点只登记一次归属和直接上游。sources 中的路径相对仓库根目录。 -->
+  <script type="application/json" id="map-data">
+{
+  "focus": "single",
+  "nodes": [
+    {
+      "id": "mind", "parent": null, "title": "RadishMind",
+      "status": "部分交付", "stage": "内部开发者预览",
+      "note": "平台连接应用创建、受控运行、结果审查和回归验证。当前从本机工作台推进正式 Web 单 Agent 交付，下一步补齐交付审阅接口。",
+      "sources": [
+        ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
+        ["docs/radishmind-capability-matrix.md","RadishMind 能力矩阵"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "products", "parent": "mind", "title": "四个产品面",
+      "status": "部分交付", "stage": "内部应用开发与受控运行",
+      "note": "同一应用可以跨产品面流转。工作区承接用户操作，管理端配置授权与策略，网关管理模型调用，运行时编排任务。",
+      "sources": [
+        ["docs/features/README.md","RadishMind 功能设计文档入口"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "workspace", "parent": "products", "title": "用户工作区",
+      "status": "部分交付", "stage": "应用与本机交付",
+      "note": "从创建应用、绑定运行版本到审阅和保存结果。既有流程已在开发测试环境验收，独立用户持续使用仍待验证。",
+      "sources": [
+        ["docs/features/user-workspace/README.md","用户工作区细专题入口"]
+      ],
+      "upstream": {"web":"正式产品界面"}
+    },
+    {
+      "id": "workbench", "parent": "workspace", "title": "本机持久工作台",
+      "status": "部分交付", "stage": "宿主机与 ARM64 已验",
+      "note": "同一入口提供正式 Web、Go 平台和受控 Python 工作进程，以本地会话和共享 SQLite 支撑 Prompt 与 Workflow。",
+      "sources": [
+        ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"]
+      ],
+      "upstream": {"web":"正式 Web 静态资源","platform":"工作台子命令","sqlite":"持久化","identity":"本地会话"}
+    },
+    {
+      "id": "wb-run", "parent": "workbench", "title": "初始化与同源启动",
+      "status": "阶段已验", "stage": "本机运行档",
+      "note": "用户分别执行首次初始化与日常启动。一个浏览器来源提供静态页面、公开配置和 API。",
+      "sources": [
+        ["docs/platform/local-persistent-workbench-operations-v1.md","本机持久工作台运行指南 v1"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "wb-backup", "parent": "workbench", "title": "冷备份、升级与恢复",
+      "status": "阶段已验", "stage": "本机数据生命周期",
+      "note": "按数据目录冷备份并恢复至新目录，已验证宿主机与 ARM64 容器之间的备份迁移。",
+      "sources": [
+        ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"]
+      ],
+      "upstream": {"sqlite":"共享数据文件"}
+    },
+    {
+      "id": "wb-platform", "parent": "workbench", "title": "平台与独立用户验收",
+      "status": "待验证", "stage": "独立使用暂缓",
+      "note": "已有宿主机 Chrome 与 linux/arm64 证据。Windows PowerShell、linux/amd64 及独立用户持续使用仍缺验收记录。",
+      "sources": [
+        ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"],
+        ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "apps", "parent": "workspace", "title": "应用开发与发布",
+      "status": "阶段已验", "stage": "开发测试态",
+      "note": "在应用作用域内衔接目录、配置、候选、人工审查与运行资格，已有对应版本与权限验收。",
+      "sources": [
+        ["docs/features/user-workspace/application-development-workspace-release-readiness-review-v1.md","应用开发工作区与发布准备审查 v1"]
+      ],
+      "upstream": {"membership":"角色与应用作用域"}
+    },
+    {
+      "id": "catalog", "parent": "apps", "title": "应用目录与生命周期",
+      "status": "阶段已验", "stage": "创建、归档与恢复",
+      "note": "目录拥有应用状态。解除归档重验权限、影响与版本，下游在下次使用时重读资格。",
+      "sources": [
+        ["docs/features/user-workspace/application-catalog-lifecycle-dev-test-v1.md","用户工作区应用目录与生命周期（开发/测试态）v1"],
+        ["docs/features/user-workspace/application-unarchive-safe-reactivation-dev-test-v1.md","应用解除归档与安全重新启用（开发 / 测试态）v1"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "prompt", "parent": "apps", "title": "Prompt 模板与版本",
+      "status": "阶段已验", "stage": "结构化输出与受控调用",
+      "note": "编辑模板消息和输出约束，审查不可变版本。Go 渲染消息，Python 适配提供方返回的原文。",
+      "sources": [
+        ["docs/features/user-workspace/prompt-application-template-version-review-controlled-invocation-dev-test-v1.md","提示词应用模板版本审查与受控调用（开发 / 测试态）v1"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "copilot", "parent": "apps", "title": "Agent / Copilot 档案",
+      "status": "阶段已验", "stage": "受控建议",
+      "note": "从档案版本派生应用配置与候选，精确绑定后生成一次受控建议。自治循环仍关闭。",
+      "sources": [
+        ["docs/features/user-workspace/agent-copilot-application-profile-version-review-controlled-suggestion-dev-test-v1.md","Agent / Copilot 应用档案版本审查与受控建议（开发 / 测试态）v1"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "config", "parent": "apps", "title": "配置草案与发布候选",
+      "status": "阶段已验", "stage": "版本审查与人工晋级",
+      "note": "比较草案与已知版本，人工决定候选资格；按应用类型选择模板、档案或工作流引用。",
+      "sources": [
+        ["docs/features/user-workspace/application-configuration-draft-review-v1.md","用户工作区应用配置草案与审查 v1"],
+        ["docs/features/user-workspace/application-publish-governance-promotion-v1.md","用户工作区应用发布治理与晋级审查 v1"]
+      ],
+      "upstream": {"catalog":"应用状态","prompt":"模板引用","copilot":"档案引用"}
+    },
+    {
+      "id": "access", "parent": "apps", "title": "API 接入与密钥轮换",
+      "status": "阶段已验", "stage": "开发测试凭据",
+      "note": "为选中应用签发一次性交接的密钥，以新密钥的最近使用记录验证替换，再按版本退役旧密钥。",
+      "sources": [
+        ["docs/features/user-workspace/api-key-lifecycle-gateway-dev-test-auth-v1.md","用户工作区 API 密钥生命周期与 Gateway 开发测试态认证 v1"],
+        ["docs/features/user-workspace/api-key-guided-rotation-verified-retirement-dev-test-v1.md","API 密钥引导式轮换与验证后退役（开发 / 测试态）v1"]
+      ],
+      "upstream": {"catalog":"应用资格"}
+    },
+    {
+      "id": "session", "parent": "workspace", "title": "会话、结果与运行审查",
+      "status": "阶段已验", "stage": "应用作用域",
+      "note": "Session / Turn 按已绑定版本委托一次受控运行。会话记录、运行事实和用户显式保存的结果各自管理。",
+      "sources": [
+        ["docs/features/user-workspace/application-interaction-session-controlled-runtime-orchestration-dev-test-v1.md","应用交互会话与受控运行编排（开发 / 测试态）v1"]
+      ],
+      "upstream": {"config":"运行资格","membership":"当前权限"}
+    },
+    {
+      "id": "result", "parent": "session", "title": "结果保存、资产库与导出",
+      "status": "阶段已验", "stage": "显式保留与受控读取",
+      "note": "用户显式保存后，可在应用资产库分页筛选、按独立权限导出和精确重读结果。",
+      "sources": [
+        ["docs/features/user-workspace/application-session-result-artifact-explicit-retention-dev-test-v1.md","应用会话运行结果资产显式保存与恢复（开发 / 测试态）v1"],
+        ["docs/features/user-workspace/application-result-artifact-library-controlled-export-dev-test-v1.md","应用结果资产库与受控导出（开发 / 测试态）v1"]
+      ],
+      "upstream": {"session":"回合与结果引用"}
+    },
+    {
+      "id": "observability", "parent": "session", "title": "运行观测与运营收件箱",
+      "status": "阶段已验", "stage": "当前窗口与首分页",
+      "note": "按应用审查网关请求与工作流运行，收件箱聚合四类来源首分页的关注项。运行观测追加范围维持 no_entry。",
+      "sources": [
+        ["docs/features/user-workspace/application-operations-observability-usage-attribution-v1.md","应用运行观测与用量归因 v1"],
+        ["docs/features/user-workspace/workspace-operations-inbox-dev-test-v1.md","工作区运营收件箱（开发 / 测试态）v1"]
+      ],
+      "upstream": {"history":"网关请求","run":"工作流运行"}
+    },
+    {
+      "id": "evaluation", "parent": "workspace", "title": "应用评测与回归",
+      "status": "阶段已验", "stage": "开发测试态评测链",
+      "note": "把精确运行、比较、人工审查与受控批次串联。固定响应可验证交接和失败语义，真实模型质量另行评估。",
+      "sources": [
+        ["docs/features/user-workspace/application-evaluation-campaign-controlled-execution-dev-test-v1.md","应用评测计划、受控执行与证据归档（开发 / 测试态）v1"]
+      ],
+      "upstream": {"run":"运行记录"}
+    },
+    {
+      "id": "cases", "parent": "evaluation", "title": "比较、用例与套件",
+      "status": "阶段已验", "stage": "回归基线与人工决定",
+      "note": "按精确版本比较运行，把记录交给 Case / Suite 与人工发布审查，覆盖已登记的 Workflow、Prompt 和 Agent 类型。",
+      "sources": [
+        ["docs/features/workflow/workflow-evaluation-suite-release-review-v1.md","Workflow Evaluation Suite / Release Review v1"],
+        ["docs/features/user-workspace/prompt-agent-application-regression-evaluation-release-review-dev-test-v1.md","Prompt / Agent 应用回归评测与发布审查（开发 / 测试态）v1"]
+      ],
+      "upstream": {"run":"运行元数据"}
+    },
+    {
+      "id": "campaign", "parent": "evaluation", "title": "评测计划与受控批次",
+      "status": "阶段已验", "stage": "结构化样本与 Campaign",
+      "note": "校验各样本与定义引用、重读精确版本，提交受控批次并归档证据。结构化表单与 JSON 共用状态。",
+      "sources": [
+        ["docs/features/user-workspace/application-evaluation-campaign-controlled-execution-dev-test-v1.md","应用评测计划、受控执行与证据归档（开发 / 测试态）v1"]
+      ],
+      "upstream": {"definition":"定义输入合同"}
+    },
+    {
+      "id": "schedule", "parent": "evaluation", "title": "定时回归与触发记录",
+      "status": "阶段已验", "stage": "显式开发测试运行器",
+      "note": "Schedule / Occurrence 逐次重验被委托用户权限，将每次触发交给既有批次；崩溃后只重读记录。",
+      "sources": [
+        ["docs/features/user-workspace/application-evaluation-scheduled-regression-campaign-dev-test-v1.md","应用定时回归评测与受控 Campaign 调度（开发 / 测试态）v1"]
+      ],
+      "upstream": {"campaign":"批次执行","membership":"委托资格"}
+    },
+    {
+      "id": "cross-version", "parent": "evaluation", "title": "跨版本回归审查",
+      "status": "规划", "stage": "候选，未排期",
+      "note": "现有批次配对有版本限制。需先取得持续使用中手工配对受阻的证据，再决定是否扩展。",
+      "sources": [
+        ["docs/features/user-workspace/application-cross-version-regression-review-dev-test-v1.md","应用跨版本回归审查（开发 / 测试态）v1"]
+      ],
+      "upstream": {"campaign":"批次与版本证据"}
+    },
+    {
+      "id": "admin", "parent": "products", "title": "管理控制面",
+      "status": "部分交付", "stage": "本地身份与工作区治理",
+      "note": "管理租户、账户、成员与策略，将审查后的配置交给网关。生产身份及真实外部联合登录仍待验收。",
+      "sources": [
+        ["docs/features/admin-control-plane/README.md","Admin Control Plane 细专题入口"]
+      ],
+      "upstream": {"web":"管理工作面","platform":"HTTP 与权限执行"}
+    },
+    {
+      "id": "identity", "parent": "admin", "title": "本地账户与 Web 会话",
+      "status": "阶段已验", "stage": "开发测试态身份",
+      "note": "本地账户持有凭据与会话，浏览器写请求校验来源和 CSRF。外部身份经显式绑定进入同一账户。",
+      "sources": [
+        ["docs/features/admin-control-plane/local-account-radish-oidc-federated-login-v1.md","RadishMind 本地账户与 Radish OIDC 联合登录 v1"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "credential", "parent": "identity", "title": "凭据轮换与自助会话",
+      "status": "阶段已验", "stage": "账户安全",
+      "note": "在本地身份存储上完成凭据更换、会话检查和撤销，沿用既有认证与成员边界。",
+      "sources": [
+        ["docs/features/admin-control-plane/local-account-credential-rotation-self-service-session-governance-dev-test-v1.md","本地账户凭证轮换与自助会话治理（开发 / 测试态）v1"]
+      ],
+      "upstream": {"identity":"当前会话"}
+    },
+    {
+      "id": "oidc", "parent": "identity", "title": "OIDC 联合登录",
+      "status": "阶段已验", "stage": "确定性签发方",
+      "note": "开发测试环境覆盖授权码、PKCE、身份绑定与撤销。真实 Radish 签发方有独立联调条件。",
+      "sources": [
+        ["docs/features/admin-control-plane/local-account-radish-oidc-federated-login-v1.md","RadishMind 本地账户与 Radish OIDC 联合登录 v1"],
+        ["docs/features/admin-control-plane/radish-oidc-integration-test-v1.md","Radish OIDC Integration Test v1"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "membership", "parent": "admin", "title": "角色、成员与作用域",
+      "status": "阶段已验", "stage": "本地授权",
+      "note": "内建角色与成员关系决定当前工作区权限，读写和审查动作重验资格。开发者角色须显式授予。",
+      "sources": [
+        ["docs/features/admin-control-plane/local-user-role-workspace-membership-administration-dev-test-v1.md","本地用户、角色与工作区成员管理（开发 / 测试态）v1"],
+        ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"]
+      ],
+      "upstream": {"identity":"本地账户","policy":"权限目录"}
+    },
+    {
+      "id": "invite", "parent": "membership", "title": "邀请、认领与到期",
+      "status": "阶段已验", "stage": "A–E 已验",
+      "note": "管理员交接一次性邀请码，登录用户显式认领。在同一事务内消费邀请、建立成员关系并赋予允许角色。",
+      "sources": [
+        ["docs/features/admin-control-plane/workspace-member-invitation-claim-expiry-governance-dev-test-v1.md","工作区成员邀请、认领与到期治理（开发 / 测试态）v1"]
+      ],
+      "upstream": {"identity":"已登录账户"}
+    },
+    {
+      "id": "tenant", "parent": "admin", "title": "租户与审计读取",
+      "status": "阶段已验", "stage": "只读投影",
+      "note": "Admin 按授权读取租户与审计分页。PostgreSQL 开发测试已验证只读角色、迁移与游标。",
+      "sources": [
+        ["docs/features/admin-control-plane/tenant-audit-postgresql-read-repository-v1.md","Admin Tenant / Audit PostgreSQL Read Repository v1"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "routes", "parent": "admin", "title": "提供方档案与模型路由",
+      "status": "阶段已验", "stage": "审查、激活与回滚",
+      "note": "管理端维护引用与版本，显式激活不可变档案及路由快照；网关按作用域、协议和模型读取。",
+      "sources": [
+        ["docs/features/admin-control-plane/provider-profile-model-route-controlled-activation-dev-test-v1.md","Provider Profile / Model Route 配置草案、版本审查与受控启用（开发 / 测试态）v1"]
+      ],
+      "upstream": {"registry":"提供方目录"}
+    },
+    {
+      "id": "gateway", "parent": "products", "title": "模型网关与 API 分发",
+      "status": "部分交付", "stage": "三类协议与开发测试准入",
+      "note": "处理模型发现、调用凭据、请求准入、选路和脱敏历史。真实提供方回退与生产计费仍待验收。",
+      "sources": [
+        ["docs/features/model-gateway-api-distribution.md","Model Gateway / API Distribution 设计与开发文档"]
+      ],
+      "upstream": {"platform":"平台 HTTP","canonical":"规范协议"}
+    },
+    {
+      "id": "protocol", "parent": "gateway", "title": "模型发现与北向推理",
+      "status": "已实现", "stage": "Models、三类推理与 SSE",
+      "note": "提供 Chat Completions、Responses、Messages 和模型目录；按协议翻译普通或流式请求与响应。",
+      "sources": [
+        ["docs/features/model-gateway-api-distribution.md","Model Gateway / API Distribution 设计与开发文档"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "quota", "parent": "gateway", "title": "API 密钥与配额准入",
+      "status": "阶段已验", "stage": "开发测试态",
+      "note": "先从凭据恢复可信应用范围，在每次提供方尝试前原子检查请求配额，失败即终止调用。",
+      "sources": [
+        ["docs/features/gateway/application-api-key-request-quota-admission-dev-test-v1.md","应用 API Key 请求配额与 Provider Attempt 准入（开发 / 测试态）v1"]
+      ],
+      "upstream": {"access":"调用凭据"}
+    },
+    {
+      "id": "selection", "parent": "gateway", "title": "提供方选择与快照",
+      "status": "阶段已验", "stage": "静态配置或已激活快照",
+      "note": "默认静态选路；显式选用管理快照时冻结请求的路由代次和摘要，并检查运行目录是否匹配。",
+      "sources": [
+        ["docs/features/admin-control-plane/provider-profile-model-route-controlled-activation-dev-test-v1.md","Provider Profile / Model Route 配置草案、版本审查与受控启用（开发 / 测试态）v1"]
+      ],
+      "upstream": {"routes":"已激活配置","registry":"运行能力"}
+    },
+    {
+      "id": "fallback", "parent": "gateway", "title": "受控重试与降级",
+      "status": "阶段已验", "stage": "三个非流式 API",
+      "note": "请求显式允许时，在开发测试门禁内对合格失败最多改用一次其它档案。流式与生产调用仍关闭此能力。",
+      "sources": [
+        ["docs/features/gateway/provider-attempt-controlled-retry-fallback-execution-dev-test-v1.md","Gateway Provider Attempt 受控重试与降级执行（开发 / 测试态）v1"]
+      ],
+      "upstream": {"selection":"冻结的尝试计划","quota":"逐次准入"}
+    },
+    {
+      "id": "history", "parent": "gateway", "title": "请求历史与失败审查",
+      "status": "阶段已验", "stage": "分页与重启重读",
+      "note": "按作用域保存脱敏请求、终态和尝试轨迹引用，支持精确查阅失败或取消记录。",
+      "sources": [
+        ["docs/features/gateway/model-gateway-request-history-usage-failure-review-v1.md","Model Gateway Request History / Usage & Failure Review v1"]
+      ],
+      "upstream": {"protocol":"请求标识","selection":"路由引用","fallback":"已执行的受控尝试"}
+    },
+    {
+      "id": "usage", "parent": "history", "title": "用量规范化与成本估算",
+      "status": "阶段已验", "stage": "用量报告与版本化单价",
+      "note": "规范化提供方实际上报的 token 数，以不可变价格快照估算当前窗口的费用，缺失报告保持未知。",
+      "sources": [
+        ["docs/features/gateway/provider-reported-usage-normalization-application-review-dev-test-v1.md","Provider 上报用量规范化与应用用量审查（开发 / 测试态）v1"],
+        ["docs/features/gateway/provider-pricing-policy-version-application-cost-review-dev-test-v1.md","Provider 价格策略版本与应用成本审查（开发 / 测试态）v1"]
+      ],
+      "upstream": {"registry":"提供方用量格式","selection":"精确选择与价格快照"}
+    },
+    {
+      "id": "playground", "parent": "gateway", "title": "调用试验台",
+      "status": "阶段已验", "stage": "应用作用域",
+      "note": "读取模型目录、生成协议示例、发起调用或取消流，通过同一请求标识进入脱敏历史。",
+      "sources": [
+        ["docs/features/gateway/gateway-playground-request-review-loop-v1.md","Gateway Playground / Request Review Loop v1"],
+        ["docs/features/user-workspace/application-api-integration-invocation-v1.md","用户工作区应用 API 接入与调用 v1"]
+      ],
+      "upstream": {"protocol":"推理接口","history":"请求审查"}
+    },
+    {
+      "id": "trace", "parent": "gateway", "title": "路由决策解释",
+      "status": "规划", "stage": "随单 Agent 运行详情统筹",
+      "note": "已登记解释来源、尝试轨迹和分期。专属界面与完整轨迹回放仍待实现。",
+      "sources": [
+        ["docs/features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md","Gateway 路由决策解释与尝试轨迹 v1"]
+      ],
+      "upstream": {"history":"脱敏请求事实","selection":"路由依据"}
+    },
+    {
+      "id": "runtime", "parent": "products", "title": "工作流与 Agent 运行时",
+      "status": "部分交付", "stage": "受控执行与阶段 1",
+      "note": "执行精确版本的定义、检索和工具计划。受控软件开发的单次尝试另有授权、隔离和证据生命周期。",
+      "sources": [
+        ["docs/features/workflow-agent-runtime.md","Workflow / Agent Runtime 设计与开发文档"]
+      ],
+      "upstream": {"platform":"领域协调"}
+    },
+    {
+      "id": "draft", "parent": "runtime", "title": "草案与版本",
+      "status": "阶段已验", "stage": "开发测试态编辑与恢复",
+      "note": "可创建 v1 / v2 草案，维护节点、连线、布局和结构化合同；已保存修订是派生与运行的来源。",
+      "sources": [
+        ["docs/features/workflow/draft-designer-editing-model-v2.md","Workflow Draft Designer Editing Model v2 专题"],
+        ["docs/radishmind-capability-matrix.md","RadishMind 能力矩阵"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "library", "parent": "draft", "title": "草案库与历史恢复",
+      "status": "阶段已验", "stage": "归档、冲突与修订",
+      "note": "从草案库按版本重读，审查冲突，显式恢复历史或派生新草案；生命周期和内容版本分别维护。",
+      "sources": [
+        ["docs/features/workflow/saved-workflow-draft-library-lifecycle-organization-dev-test-v1.md","已保存 Workflow 草案库生命周期与组织（开发 / 测试态）v1"],
+        ["docs/features/workflow/saved-workflow-draft-revision-history-restore-dev-test-v1.md","已保存 Workflow 草案修订历史、版本比较与显式恢复（开发 / 测试态）v1"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "templates", "parent": "draft", "title": "工作区模板目录",
+      "status": "阶段已验", "stage": "模板审查与受控派生",
+      "note": "从已审草案生成模板版本，按目录资格派生新草案并保留来源谱系。",
+      "sources": [
+        ["docs/features/workflow/workspace-workflow-template-catalog-review-controlled-derivation-dev-test-v1.md","工作区 Workflow 模板目录、审查与受控派生（开发 / 测试态）v1"]
+      ],
+      "upstream": {"library":"来源修订"}
+    },
+    {
+      "id": "definition", "parent": "runtime", "title": "定义晋级与执行",
+      "status": "阶段已验", "stage": "Definition v1 / v2",
+      "note": "按已保存草案生成候选，人工审查后绑定精确定义；结构化输入通过合同校验后进入受控运行。",
+      "sources": [
+        ["docs/features/workflow/workflow-definition-version-promotion-controlled-runtime-binding-dev-test-v1.md","Workflow 不可变版本晋级与受控运行绑定（开发 / 测试态）v1"],
+        ["docs/features/workflow/workflow-definition-structured-runtime-inputs-dev-test-v1.md","Workflow Definition 结构化运行输入（开发 / 测试态）v1"]
+      ],
+      "upstream": {"draft":"精确修订"}
+    },
+    {
+      "id": "executor", "parent": "definition", "title": "工作流执行器",
+      "status": "已实现", "stage": "受限节点与预算",
+      "note": "执行器按允许的执行档案编排节点。v0 支持已保存草案的 prompt、llm、condition、output；后续定义运行另行绑定。",
+      "sources": [
+        ["docs/features/workflow/workflow-executor-v0.md","Workflow Executor v0"],
+        ["docs/features/workflow/workflow-definition-version-promotion-controlled-runtime-binding-dev-test-v1.md","Workflow 不可变版本晋级与受控运行绑定（开发 / 测试态）v1"]
+      ],
+      "upstream": {"gateway":"模型请求"}
+    },
+    {
+      "id": "run", "parent": "definition", "title": "运行历史与诊断",
+      "status": "阶段已验", "stage": "持久化 Run 与失败边界",
+      "note": "记录精确执行来源、状态和受控副作用，按作用域重读运行、诊断失败并交给比较与评测。",
+      "sources": [
+        ["docs/features/workflow/workflow-run-history-durable-dev-test-store-v1.md","Workflow Run History / Durable Dev-Test Run Store v1"],
+        ["docs/features/workflow/workflow-execution-diagnostics-failure-review-v1.md","Workflow Execution Diagnostics / Failure Review v1"]
+      ],
+      "upstream": {"executor":"运行事实"}
+    },
+    {
+      "id": "rag", "parent": "runtime", "title": "知识检索与 RAG",
+      "status": "阶段已验", "stage": "开发测试知识链",
+      "note": "从本地材料形成可追溯快照，用数据集审查引用与质量，再将获准基线绑定到应用。",
+      "sources": [
+        ["docs/features/workflow/workflow-rag-dev-test-usage-governance-guide.md","Workflow RAG 开发测试态使用与资源治理指南"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "snapshot", "parent": "rag", "title": "材料导入与知识快照",
+      "status": "阶段已验", "stage": "本机材料审查",
+      "note": "解析、审查本地材料，组装可重读的知识片段与快照；检索结果按快照固定证据来源。",
+      "sources": [
+        ["docs/features/workflow/workflow-rag-local-material-import-review-snapshot-building-dev-test-v1.md","Workflow RAG 本地知识材料导入、审查与快照构建（开发 / 测试态）v1"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "retrieval", "parent": "rag", "title": "快照检索与引用",
+      "status": "阶段已验", "stage": "开发测试态检索器",
+      "note": "在固定应用知识快照上检索片段，按执行预算和返回引用校验受控回答。",
+      "sources": [
+        ["docs/features/workflow/rag-retrieval-application-knowledge-snapshot-dev-test-v1.md","Workflow RAG Retrieval 与应用知识快照（开发 / 测试态）v1"]
+      ],
+      "upstream": {"snapshot":"可用知识快照"}
+    },
+    {
+      "id": "rag-review", "parent": "rag", "title": "候选快照与质量评测",
+      "status": "阶段已验", "stage": "数据集与回归审查",
+      "note": "把应用评测数据集与候选快照配对，保留检索、引用和回归比较证据供人工审查。",
+      "sources": [
+        ["docs/features/workflow/workflow-rag-evaluation-dataset-application-resource-candidate-snapshot-review-v1.md","Workflow RAG 评测数据集应用资源化与候选快照审查 v1"],
+        ["docs/features/workflow/workflow-rag-evaluation-dataset-knowledge-quality-review-v1.md","Workflow RAG 评测数据集与知识质量审查 v1"]
+      ],
+      "upstream": {"snapshot":"来源片段","retrieval":"检索与引用证据"}
+    },
+    {
+      "id": "rag-bind", "parent": "rag", "title": "知识基线与应用调用",
+      "status": "阶段已验", "stage": "受控启用",
+      "note": "人工晋级形成应用知识绑定，运行时显式启用并按配置执行检索与回答，记录执行审计。",
+      "sources": [
+        ["docs/features/workflow/workflow-rag-knowledge-baseline-promotion-application-binding-review-v1.md","Workflow RAG 知识基线晋级与应用配置绑定审查 v1"],
+        ["docs/features/workflow/workflow-rag-application-runtime-activation-controlled-invocation-dev-test-v1.md","Workflow RAG 应用运行时激活与受控调用（开发 / 测试态）v1"]
+      ],
+      "upstream": {"rag-review":"审查结果","gateway":"模型回答","retrieval":"检索与引用"}
+    },
+    {
+      "id": "tools", "parent": "runtime", "title": "工具与动作安全",
+      "status": "部分交付", "stage": "专用执行与通用契约",
+      "note": "定义内的 HTTP Tool 有独立确认与执行路径。通用工具执行和长期记忆保持关闭。",
+      "sources": [
+        ["docs/features/workflow/workflow-definition-http-tool-v1.md","Workflow Definition 绑定受控 HTTP Tool 的版本化发布与人工确认执行（开发 / 测试态）v1"],
+        ["docs/radishmind-architecture.md","RadishMind 系统架构"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "http-tool", "parent": "tools", "title": "HTTP Tool 计划与人工确认",
+      "status": "阶段已验", "stage": "定义内受控执行",
+      "note": "工作流按定义、执行档案和当前权限读取计划，显式确认后才执行受允许的请求并写入审计。",
+      "sources": [
+        ["docs/features/workflow/workflow-definition-http-tool-v1.md","Workflow Definition 绑定受控 HTTP Tool 的版本化发布与人工确认执行（开发 / 测试态）v1"],
+        ["docs/features/workflow/controlled-http-tool-human-confirmation-dev-test-v1.md","Workflow 受控 HTTP Tool 与人工确认执行（开发 / 测试态）v1"]
+      ],
+      "upstream": {"definition":"固定定义","membership":"当前执行权限"}
+    },
+    {
+      "id": "safety", "parent": "tools", "title": "动作安全资格",
+      "status": "阶段已验", "stage": "规则层资格快照",
+      "note": "由规则层根据动作来源、当前权限和策略计算资格。模型建议和人工确认均不能提升有效安全级别。",
+      "sources": [
+        ["docs/features/workflow/action-safety-ladder-candidate-action-execution-eligibility-dev-test-v1.md","Action Safety Ladder 与候选动作执行资格（开发 / 测试态）v1"]
+      ],
+      "upstream": {"policy":"当前权限目录"}
+    },
+    {
+      "id": "general-tools", "parent": "tools", "title": "通用工具与检查点",
+      "status": "仅契约", "stage": "只读元数据与阻止执行",
+      "note": "通用工具动作入口保持 blocked。Session / Checkpoint 只读元数据，长期记忆、跨轮恢复和自动重放均未启用。",
+      "sources": [
+        ["docs/radishmind-architecture.md","RadishMind 系统架构"],
+        ["docs/contracts/session.md","RadishMind 会话记录契约"],
+        ["docs/contracts/tooling.md","RadishMind 工具框架契约"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "devteam", "parent": "runtime", "title": "受控软件开发团队",
+      "status": "推进中", "stage": "阶段 1 · 固定 Go 单 Agent",
+      "note": "阶段 0 已选定冻结执行层。当前交付单任务的一次编码尝试，完整团队待单 Agent 价值复核后决定。",
+      "sources": [
+        ["docs/features/workflow/controlled-software-development-team-v1.md","多 Agent 协同与受控软件开发团队 v1"],
+        ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "probe", "parent": "devteam", "title": "阶段 0 · 选型与探针",
+      "status": "阶段已验", "stage": "四项退出条件通过",
+      "note": "采用 OpenHands SDK 1.59.0+radishmind.1 的冻结 ARM64 产物。固定响应探针已有原生 HTTP、工具往返和交付证据。",
+      "sources": [
+        ["docs/task-cards/development-task-probe-v1-plan.md#2026-11-25-sdk-接收确认与阶段-0-采用复评","受控开发阶段 0：代表任务、SDK 与执行合同"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "single", "parent": "devteam", "title": "阶段 1 · 单 Agent 交付",
+      "status": "推进中", "stage": "公开 HTTP 已接入 13 个路由",
+      "note": "正式会话已接通计划、确认、启动、详情、取消、回执及已保存包读取。下一步接入事件分页、临时预览和公开保存，再串联 Web。",
+      "sources": [
+        ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"],
+        ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
+      ],
+      "upstream": {"probe":"冻结 SDK 采用依据","workbench":"本机交付基座","membership":"开发者授权"}
+    },
+    {
+      "id": "attempt", "parent": "single", "title": "计划、尝试与取消",
+      "status": "阶段已验", "stage": "工作台隔离测试",
+      "note": "Go 协调器在共享 SQLite 原子消费确认、分配唯一尝试和执行槽；固定响应执行须显式配置，重启后按旧实例核对资源。",
+      "sources": [
+        ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"],
+        ["docs/contracts/development-attempt-control-v1.md","受控开发尝试：工具通道、委托、事件与取消 / 预算合同 v1"]
+      ],
+      "upstream": {"sqlite":"事务与幂等回执"}
+    },
+    {
+      "id": "sandbox", "parent": "single", "title": "一次性工作进程与代码容器",
+      "status": "部分交付", "stage": "探针已验，工作台实机待联调",
+      "note": "长任务独立于短请求池。SDK 以授权工具操作固定三文件 Go 副本；工作台实际 Docker 回收与冻结 SDK 联调仍待验收。",
+      "sources": [
+        ["docs/features/workflow/controlled-software-development-team/isolated-code-execution-and-delivery-v1.md","受控开发团队：隔离代码执行与候选交付 v1"],
+        ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
+      ],
+      "upstream": {"probe":"探针隔离证据","attempt":"尝试与取消授权"}
+    },
+    {
+      "id": "package", "parent": "single", "title": "开发包与交付历史",
+      "status": "已实现", "stage": "共享 SQLite 与正式读取",
+      "note": "developmentartifact 持有不可变开发包。已保存包支持分页、读取与导出，保存事务与幂等回执共用提交边界。",
+      "sources": [
+        ["docs/contracts/development-artifact-v1.md","受控开发：产物保存与导出合同 v1"],
+        ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"]
+      ],
+      "upstream": {"sqlite":"产物组件"}
+    },
+    {
+      "id": "events", "parent": "single", "title": "尝试事件分页",
+      "status": "待接入", "stage": "下一批 · 公开读取",
+      "note": "按当前会话、任务和尝试授权，用 after_sequence 重读有序事件；待验重复游标、断档、撤权与断线读取。",
+      "sources": [
+        ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
+        ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"]
+      ],
+      "upstream": {"attempt":"尝试事件与范围"}
+    },
+    {
+      "id": "preview", "parent": "single", "title": "临时候选预览",
+      "status": "待接入", "stage": "下一批 · 公开预览",
+      "note": "可信资源终止后按原尝试读取候选，返回摘要、测试证据和原到期时间；需覆盖缺失或到期快照。",
+      "sources": [
+        ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
+        ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"]
+      ],
+      "upstream": {"sandbox":"结束证据与快照"}
+    },
+    {
+      "id": "save", "parent": "single", "title": "审阅后的显式保存",
+      "status": "待接入", "stage": "下一批 · 公开保存",
+      "note": "用户核对摘要后提交 request_id 与 expected_digest。需覆盖摘要变化、同请求重提与重启重读。",
+      "sources": [
+        ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
+        ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"]
+      ],
+      "upstream": {"preview":"已审候选摘要","package":"产物事务"}
+    },
+    {
+      "id": "devui", "parent": "single", "title": "正式 Web 交付审阅",
+      "status": "待接入", "stage": "六幅代表稿已确认",
+      "note": "待将确认、取消、事件、审阅、显式保存与历史接入正式页面，验证浏览器刷新和断线恢复。",
+      "sources": [
+        ["docs/features/workflow/controlled-software-development-team/collaboration-workspace-ui-v1.md","受控开发团队：协作工作区与群聊交互 v1"],
+        ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
+      ],
+      "upstream": {"events":"事件读取","preview":"候选证据","save":"保存回执","web":"正式产品界面"}
+    },
+    {
+      "id": "value", "parent": "devteam", "title": "真实单 Agent 价值复核",
+      "status": "待验证", "stage": "阶段 1 技术出口后",
+      "note": "在获准的有限任务与费用窗口内记录质量、干预、失败和成本，再决定是否投入固定团队。",
+      "sources": [
+        ["docs/features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md","受控开发团队：实施顺序与效果验证 v1"],
+        ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
+      ],
+      "upstream": {"single":"技术出口","live":"模型与费用窗口"}
+    },
+    {
+      "id": "team", "parent": "devteam", "title": "阶段 2 · 固定团队",
+      "status": "规划", "stage": "待价值复核决定",
+      "note": "拟由 A/B/C/D/R 分工计划、实现、验收与独立审查，在有限预算内交付共同候选。",
+      "sources": [
+        ["docs/features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md","受控开发团队：实施顺序与效果验证 v1"],
+        ["docs/features/workflow/controlled-software-development-team/team-runtime-state-and-artifacts-v1.md","受控开发团队：运行状态与证据 v1"]
+      ],
+      "upstream": {"value":"投入决定"}
+    },
+    {
+      "id": "collaboration", "parent": "devteam", "title": "阶段 3 · 持续协作",
+      "status": "规划", "stage": "反馈与中断处理",
+      "note": "拟支持定向反馈、计划修订、历史对照和显式后续尝试。重读历史与继续执行分别授权。",
+      "sources": [
+        ["docs/features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md","受控开发团队：实施顺序与效果验证 v1"]
+      ],
+      "upstream": {"team":"团队运行"}
+    },
+    {
+      "id": "comparison", "parent": "devteam", "title": "阶段 4 · 真实效果比较",
+      "status": "规划", "stage": "可比任务与预算",
+      "note": "按同一任务、验收与成本上限比较单 Agent 和固定团队，记录实际完成质量、返工及协作成本。",
+      "sources": [
+        ["docs/features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md","受控开发团队：实施顺序与效果验证 v1"]
+      ],
+      "upstream": {"team":"可运行团队","live":"真实模型窗口"}
+    },
+    {
+      "id": "support", "parent": "mind", "title": "技术支撑与外部集成",
+      "status": "部分交付", "stage": "跨产品面共享",
+      "note": "平台承接请求与数据，模型与评测支撑建议质量，外部适配器交接上下文和候选结果。",
+      "sources": [
+        ["docs/radishmind-architecture.md","RadishMind 系统架构"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "platform-stack", "parent": "support", "title": "平台工程与交付",
+      "status": "部分交付", "stage": "本机及开发测试环境",
+      "note": "正式 Web、运维 Console、Go 平台、Python 工作进程、规范契约和持久化共同支撑四个产品面。",
+      "sources": [
+        ["docs/radishmind-architecture.md","RadishMind 系统架构"],
+        ["docs/platform/README.md","RadishMind 平台专题入口"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "web", "parent": "platform-stack", "title": "正式 Web 与界面体系",
+      "status": "已实现", "stage": "React、Vite、TypeScript",
+      "note": "apps/radishmind-web 承载应用、管理、网关及工作流界面，消费领域权限、状态和公开配置。",
+      "sources": [
+        ["docs/radishmind-architecture.md","RadishMind 系统架构"],
+        ["apps/radishmind-web/README.md","RadishMind Web"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "family", "parent": "web", "title": "Family UI 与双语界面",
+      "status": "阶段已验", "stage": "登记页面与流程",
+      "note": "Workbench 语义 token、代表面与响应式布局已有分面验收，中英界面覆盖登记的可达流程，业务原文及协议值保留。",
+      "sources": [
+        ["docs/features/user-workspace/radishmind-family-ui-productization-v1.md","RadishMind Family UI 产品化设计与迁移 v1"],
+        ["docs/features/web-internationalization-zh-en-v1.md","Web 中英国际化与本地化 v1"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "console", "parent": "platform-stack", "title": "本地运维 Console",
+      "status": "已实现", "stage": "本地只读运维面",
+      "note": "apps/radishmind-console 聚合服务发现、平台概览、诊断、会话和工具边界，供本地复核。",
+      "sources": [
+        ["apps/radishmind-console/README.md","RadishMind Console"]
+      ],
+      "upstream": {"platform":"诊断投影"}
+    },
+    {
+      "id": "platform", "parent": "platform-stack", "title": "Go 平台与控制面",
+      "status": "已实现", "stage": "services/platform",
+      "note": "在同一 Go 平台内处理 HTTP、身份、授权、领域编排、存储与审计。许多领域实现仍位于 internal/httpapi。",
+      "sources": [
+        ["docs/radishmind-architecture.md","RadishMind 系统架构"],
+        ["services/platform/README.md","RadishMind Platform Service Layer"]
+      ],
+      "upstream": {"canonical":"规范资源合同"}
+    },
+    {
+      "id": "policy", "parent": "platform", "title": "工作区权限策略",
+      "status": "已实现", "stage": "internal/workspacepolicy",
+      "note": "集中内建角色、权限目录与版本摘要，供 HTTP、身份和仓储复用。成员与角色分配由身份领域持有。",
+      "sources": [
+        ["docs/radishmind-architecture.md","RadishMind 系统架构"],
+        ["services/platform/internal/workspacepolicy","services/platform/internal/workspacepolicy"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "bridge", "parent": "platform", "title": "Go / Python 进程桥",
+      "status": "阶段已验", "stage": "默认 stdio 工作池",
+      "note": "短请求在有界队列中调度，默认四个受控进程，支持取消、超时、崩溃重建与关闭。长时开发尝试另行调度。",
+      "sources": [
+        ["docs/features/gateway/python-bridge-runtime-v1.md","Gateway Python Bridge Runtime v1"]
+      ],
+      "upstream": {"platform":"调用与生命周期"}
+    },
+    {
+      "id": "canonical", "parent": "platform-stack", "title": "规范契约与跨语言消费",
+      "status": "已实现", "stage": "JSON Schema 与 TypeScript",
+      "note": "contracts 管理 Copilot 信封和领域资源 schema，TypeScript 消费端验证投影，各语言共享同一资源语义。",
+      "sources": [
+        ["contracts/README.md","RadishMind 统一契约文件"],
+        ["docs/radishmind-integration-contracts.md","RadishMind 跨项目集成契约"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "store", "parent": "platform-stack", "title": "持久化与审计",
+      "status": "部分交付", "stage": "三种开发测试存储",
+      "note": "领域分别持有记录与审计。内存、SQLite 和 PostgreSQL 模式显式选择，存储错误失败关闭。生产资源另验。",
+      "sources": [
+        ["docs/radishmind-architecture.md","RadishMind 系统架构"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "memory", "parent": "store", "title": "进程内测试存储",
+      "status": "已实现", "stage": "memory_dev",
+      "note": "提供不要求跨进程恢复的开发测试仓储，为同一领域接口提供可控测试环境。",
+      "sources": [
+        ["docs/radishmind-architecture.md","RadishMind 系统架构"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "sqlite", "parent": "store", "title": "共享 SQLite",
+      "status": "阶段已验", "stage": "sqlite_dev 与工作台",
+      "note": "组件复用共享文件、迁移与事务，按域校验版本、权限和作用域；已有冷重启读取证据。",
+      "sources": [
+        ["docs/platform/local-sqlite-dev-persistence-v1.md","本地 SQLite 开发持久化 v1"],
+        ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "postgres", "parent": "store", "title": "PostgreSQL 开发测试",
+      "status": "阶段已验", "stage": "postgres_dev_test",
+      "note": "显式连接到开发测试库，隔离迁移与运行角色。已登记组件有并发、重启和权限验证，单 Agent 初版使用 SQLite。",
+      "sources": [
+        ["docs/radishmind-architecture.md","RadishMind 系统架构"],
+        ["docs/platform/platform-service-operations-runbook-v1.md","平台服务运行手册 v1"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "ops", "parent": "platform-stack", "title": "部署、诊断与工程验证",
+      "status": "部分交付", "stage": "本机运行与工程门禁",
+      "note": "运行手册、启动入口、Compose、诊断与仓库门禁服务本机交付。生产环境的资源和验收仍待落实。",
+      "sources": [
+        ["deploy/README.md","RadishMind 部署目录说明"],
+        ["docs/platform/platform-service-operations-runbook-v1.md","平台服务运行手册 v1"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "quality", "parent": "ops", "title": "回归与构建验证",
+      "status": "阶段已验", "stage": "分环境记录",
+      "note": "本地按需运行 Chromium 双语流程；构建、组件、Go 与数据库测试各自留证。已登记的浏览器覆盖限于指定流程与状态。",
+      "sources": [
+        ["docs/platform/engineering-health-productization-remediation-v1.md","工程健康与产品化整改专题 v1"],
+        ["docs/radishmind-capability-matrix.md","RadishMind 能力矩阵"]
+      ],
+      "upstream": {"dataset":"离线回归样本"}
+    },
+    {
+      "id": "production", "parent": "ops", "title": "生产交付与运行保障",
+      "status": "待验证", "stage": "目标环境待落实",
+      "note": "生产数据库、环境隔离、进程监管、镜像发布及目标环境恢复演练尚缺运行验收。",
+      "sources": [
+        ["deploy/README.md","RadishMind 部署目录说明"],
+        ["docs/radishmind-capability-matrix.md","RadishMind 能力矩阵"]
+      ],
+      "upstream": {"secret":"密钥与审计前提"}
+    },
+    {
+      "id": "secret", "parent": "production", "title": "生产密钥与专用审计存储",
+      "status": "仅契约", "stage": "静态合同与前置证据",
+      "note": "已有密钥引用、审计事件和存储元数据合同。真实解析器、专用持久审计后端及目标资源尚未启用。",
+      "sources": [
+        ["docs/platform/production-secret-backend-audit-store-storage-adapter-evidence-rollup-v1.md","Production Secret Backend Audit Store Storage Adapter Evidence Rollup v1"],
+        ["docs/contracts/production-secret-reference.md","Production Secret Reference 契约"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "ai", "parent": "support", "title": "模型、图片与评测",
+      "status": "部分交付", "stage": "运行时与离线证据",
+      "note": "Python 运行时按提供方分发，规则层构造响应。Core 走基座适配，图片生成由独立适配器负责。",
+      "sources": [
+        ["docs/radishmind-architecture.md","RadishMind 系统架构"],
+        ["docs/radishmind-capability-matrix.md","RadishMind 能力矩阵"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "router", "parent": "ai", "title": "Copilot 任务路由",
+      "status": "已实现", "stage": "services/gateway",
+      "note": "接收规范 Copilot 请求，按任务和运行配置转交 Python 推理层；请求上下文与附件在契约内交接。",
+      "sources": [
+        ["services/gateway/copilot_gateway.py","services/gateway/copilot_gateway.py"],
+        ["docs/contracts/service-api.md","RadishMind 服务/API 接入契约"]
+      ],
+      "upstream": {"canonical":"请求与网关信封","bridge":"受控进程通道","registry":"推理适配与能力目录"}
+    },
+    {
+      "id": "registry", "parent": "ai", "title": "提供方目录与推理适配",
+      "status": "已实现", "stage": "services/runtime",
+      "note": "注册 mock、OpenAI 兼容、Hugging Face 和 Ollama。档案记录能力与协议，推理层按显式配置分发。",
+      "sources": [
+        ["services/runtime/provider_registry.py","services/runtime/provider_registry.py"],
+        ["services/runtime/inference_provider.py","services/runtime/inference_provider.py"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "builder", "parent": "ai", "title": "规则与响应构建",
+      "status": "已实现", "stage": "CopilotResponse",
+      "note": "将回答、诊断、引用与候选动作规范化，风险确认等硬字段由规则或 builder 收口，上层获得可审查建议。",
+      "sources": [
+        ["docs/contracts/output-actions.md","RadishMind 输出与候选动作契约"],
+        ["services/runtime/inference_response.py","services/runtime/inference_response.py"]
+      ],
+      "upstream": {"router":"任务与上下文","canonical":"输出合同","image-meta":"图片产物引用（如有）"}
+    },
+    {
+      "id": "live", "parent": "ai", "title": "真实模型试用",
+      "status": "暂停", "stage": "等待获准模型窗口",
+      "note": "真实提供方的工具资格、完整输入计量、费用和操作窗口待落实。已登记适配和固定响应证据保留。",
+      "sources": [
+        ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
+        ["docs/integrations/README.md","RadishMind 扩展与集成专题入口"]
+      ],
+      "upstream": {"registry":"候选提供方"}
+    },
+    {
+      "id": "core", "parent": "ai", "title": "RadishMind-Core",
+      "status": "部分交付", "stage": "基座适配与离线研究",
+      "note": "通过任务数据、候选输出及规则审查评估基座。当前已有小规模离线证据，原始模型晋级与训练准入仍未成立。",
+      "sources": [
+        ["docs/radishmind-core-baseline-evaluation.md","RadishMind-Core 首版基座评估矩阵"],
+        ["training/README.md","RadishMind 训练目录"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "dataset", "parent": "core", "title": "任务数据与候选回归",
+      "status": "已实现", "stage": "datasets 与 scripts/eval",
+      "note": "管理规范样例、任务样本、候选响应、负向回放和固定基线，按任务检查建议、引用和结构。",
+      "sources": [
+        ["datasets/README.md","RadishMind 数据集与评测目录"],
+        ["datasets/eval/README.md","RadishMind 最小评测样本说明"]
+      ],
+      "upstream": {"canonical":"样本合同"}
+    },
+    {
+      "id": "raw", "parent": "core", "title": "原始、引导与修复轨",
+      "status": "待验证", "stage": "原始模型晋级待验证",
+      "note": "按同一留出集分开比较 raw、guided 与修复输出。结构指标与自然语言的人工质量分别判断。",
+      "sources": [
+        ["docs/radishmind-core-baseline-evaluation.md","RadishMind-Core 首版基座评估矩阵"]
+      ],
+      "upstream": {"dataset":"留出集与候选"}
+    },
+    {
+      "id": "builder-review", "parent": "core", "title": "任务专用 builder 复核",
+      "status": "阶段已验", "stage": "15 条样本人工复核",
+      "note": "扩大样本的 builder 工具路线已有 15/15 人工通过记录；该结论仅覆盖这批经构建的输出。",
+      "sources": [
+        ["docs/radishmind-core-baseline-evaluation.md","RadishMind-Core 首版基座评估矩阵"]
+      ],
+      "upstream": {"dataset":"留出样本"}
+    },
+    {
+      "id": "training", "parent": "core", "title": "训练样本治理与转换",
+      "status": "已实现", "stage": "治理清单与训练前置",
+      "note": "从已审候选转换规范训练样本，维护分割、人工审查与实验记录。训练、蒸馏和权重发布仍缺准入。",
+      "sources": [
+        ["training/README.md","RadishMind 训练目录"],
+        ["docs/contracts/training-samples.md","RadishMind 训练 / 蒸馏样本契约"]
+      ],
+      "upstream": {"dataset":"候选记录"}
+    },
+    {
+      "id": "vision", "parent": "core", "title": "图片理解与视觉基座",
+      "status": "规划", "stage": "基座候选评估",
+      "note": "视觉适配路线比较多模态基座处理图片输入的能力，模型选择与效果验收仍待推进。",
+      "sources": [
+        ["docs/radishmind-core-baseline-evaluation.md","RadishMind-Core 首版基座评估矩阵"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "image", "parent": "ai", "title": "图片生成与产物返回",
+      "status": "部分交付", "stage": "Image Adapter",
+      "note": "独立适配器将结构化生图意图转成受控请求。固定响应到私有存储已有证据，真实后端与公开交付待接入。",
+      "sources": [
+        ["docs/features/image-generation-artifact-return.md","Image Generation / Artifact Return 设计与开发文档"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "intent", "parent": "image", "title": "生图意图与安全检查",
+      "status": "已实现", "stage": "请求与档案校验",
+      "note": "执行前核对 intent、预算、档案引用和安全约束，生成规范后端请求。",
+      "sources": [
+        ["docs/features/image-generation-artifact-return.md","Image Generation / Artifact Return 设计与开发文档"],
+        ["docs/contracts/image-generation.md","RadishMind 图片生成契约"]
+      ],
+      "upstream": {"canonical":"生图合同"}
+    },
+    {
+      "id": "binary", "parent": "image", "title": "固定响应与私有产物库",
+      "status": "阶段已验", "stage": "开发测试 A–E",
+      "note": "固定响应客户端单次交付图片字节，协调器重验容器与摘要后写入本机私有库，持久化后才释放引用。",
+      "sources": [
+        ["docs/features/image-generation-artifact-return.md","Image Generation / Artifact Return 设计与开发文档"]
+      ],
+      "upstream": {"intent":"已校验的后端请求"}
+    },
+    {
+      "id": "image-meta", "parent": "image", "title": "图片元数据响应映射",
+      "status": "已实现", "stage": "仅元数据链",
+      "note": "识别请求附件中的图片产物元数据，映射为 CopilotResponse 的产物引用，独立于二进制交付。",
+      "sources": [
+        ["docs/features/image-generation-artifact-return.md","Image Generation / Artifact Return 设计与开发文档"]
+      ],
+      "upstream": {"canonical":"图片产物 schema"}
+    },
+    {
+      "id": "image-live", "parent": "image", "title": "真实生图与公开交付",
+      "status": "待接入", "stage": "外部后端与产品入口",
+      "note": "后端、引用解析、生产存储及 HTTP / Gateway / Web 交付尚未接通，需按实际图片任务确定范围。",
+      "sources": [
+        ["docs/features/image-generation-artifact-return.md","Image Generation / Artifact Return 设计与开发文档"],
+        ["docs/integrations/README.md","RadishMind 扩展与集成专题入口"]
+      ],
+      "upstream": {"intent":"调用与安全合同"}
+    },
+    {
+      "id": "external", "parent": "support", "title": "外部业务集成",
+      "status": "部分交付", "stage": "协议、离线样例与挂载条件",
+      "note": "上层项目持有业务真相与最终动作决定。RadishMind 提供结构化建议、解释和引用，各项目分别验收挂载点。",
+      "sources": [
+        ["docs/integrations/README.md","RadishMind 扩展与集成专题入口"],
+        ["docs/radishmind-integration-contracts.md","RadishMind 跨项目集成契约"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "flow", "parent": "external", "title": "RadishFlow 工程 Copilot",
+      "status": "部分交付", "stage": "离线链路",
+      "note": "从工程导出打包上下文与诊断，交给规范任务路由。已有候选与离线回归，真实产品挂载点待确认。",
+      "sources": [
+        ["docs/contracts/radishflow-context.md","RadishFlow 上下文契约"],
+        ["docs/integrations/README.md","RadishMind 扩展与集成专题入口"]
+      ],
+      "upstream": {"canonical":"跨项目合同"}
+    },
+    {
+      "id": "flow-adapter", "parent": "flow", "title": "导出快照与请求装配",
+      "status": "已实现", "stage": "adapters/radishflow",
+      "note": "把导出快照中的文档、选区、求解结果和控制面摘要转换为规范适配器快照与任务请求。",
+      "sources": [
+        ["docs/contracts/radishflow-context.md","RadishFlow 上下文契约"],
+        ["adapters/radishflow/request_builder.py","adapters/radishflow/request_builder.py"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "flow-diagnostics", "parent": "flow", "title": "诊断与控制面解释",
+      "status": "阶段已验", "stage": "样例与离线回归",
+      "note": "分别解释工程诊断和控制面状态，用引用关联选区与快照，已有任务样本和回归入口。",
+      "sources": [
+        ["docs/contracts/radishflow-context.md","RadishFlow 上下文契约"],
+        ["datasets/eval/README.md","RadishMind 最小评测样本说明"]
+      ],
+      "upstream": {"flow-adapter":"任务上下文","builder":"结构化回答"}
+    },
+    {
+      "id": "flow-edits", "parent": "flow", "title": "候选编辑与画布补全",
+      "status": "阶段已验", "stage": "离线建议与候选审查",
+      "note": "依据诊断建议编辑，画布补全从上层给出的合法候选中筛选。宿主负责呈现、确认及应用。",
+      "sources": [
+        ["docs/contracts/radishflow-context.md","RadishFlow 上下文契约"],
+        ["datasets/eval/README.md","RadishMind 最小评测样本说明"]
+      ],
+      "upstream": {"flow-adapter":"合法候选与选区","builder":"建议响应"}
+    },
+    {
+      "id": "flow-live", "parent": "flow", "title": "真实工程挂载点",
+      "status": "待验证", "stage": "上层产品接入",
+      "note": "待明确实际 UI、命令或 API 入口、负责人与确认流，在真实验收环境验证候选交接。",
+      "sources": [
+        ["docs/integrations/README.md","RadishMind 扩展与集成专题入口"]
+      ],
+      "upstream": {"flow-adapter":"快照与请求","flow-edits":"候选与确认交接"}
+    },
+    {
+      "id": "radish", "parent": "external", "title": "Radish 业务与身份",
+      "status": "部分交付", "stage": "问答离线，身份待联调",
+      "note": "文档问答与身份联合是两条独立接入链，业务数据与签发方归 Radish 持有。",
+      "sources": [
+        ["docs/integrations/README.md","RadishMind 扩展与集成专题入口"],
+        ["docs/contracts/radish-context.md","Radish 上下文契约"]
+      ],
+      "upstream": {}
+    },
+    {
+      "id": "docs-qa", "parent": "radish", "title": "文档问答与引用",
+      "status": "阶段已验", "stage": "离线样例与负向回归",
+      "note": "根据文档上下文产生有引用的回答，证据冲突或不足时保留不确定性。实际业务产品入口仍待验收。",
+      "sources": [
+        ["docs/contracts/radish-context.md","Radish 上下文契约"],
+        ["datasets/eval/README.md","RadishMind 最小评测样本说明"]
+      ],
+      "upstream": {"builder":"引用与回答","dataset":"评测样本"}
+    },
+    {
+      "id": "radish-live", "parent": "radish", "title": "真实 OIDC 联调",
+      "status": "待验证", "stage": "外部条件待齐备",
+      "note": "待真实签发方、客户端注册、密钥、环境与负责人到位，再验证联合登录。",
+      "sources": [
+        ["docs/integrations/README.md","RadishMind 扩展与集成专题入口"],
+        ["docs/features/admin-control-plane/radish-oidc-integration-test-v1.md","Radish OIDC Integration Test v1"]
+      ],
+      "upstream": {"oidc":"确定性验证链"}
+    },
+    {
+      "id": "catalyst", "parent": "external", "title": "RadishCatalyst",
+      "status": "仅契约", "stage": "文档预留",
+      "note": "已记录游戏数据与玩家知识的上下文设想。尚无该项目的规范 schema、adapter 或运行接线。",
+      "sources": [
+        ["docs/contracts/radishcatalyst-context.md","RadishCatalyst 上下文预留契约"],
+        ["docs/integrations/README.md","RadishMind 扩展与集成专题入口"]
+      ],
+      "upstream": {}
+    }
+  ]
+}
+  </script>
+  <script>
+    "use strict";
+    const data = JSON.parse(document.getElementById("map-data").textContent);
+    const nodes = data.nodes;
+    const byId = new Map(nodes.map(node => [node.id, node]));
+    const children = new Map(nodes.map(node => [node.id, []]));
+    const downstream = new Map(nodes.map(node => [node.id, {}]));
+    for (const node of nodes) {
+      if (node.parent) children.get(node.parent).push(node.id);
+      for (const [source, relation] of Object.entries(node.upstream)) {
+        downstream.get(source)[node.id] = relation;
+      }
+    }
+    const states = {
+      "阶段已验": ["--rd-state-success", "所列范围已验收"],
+      "已实现": ["--rd-brand-primary", "已有实现依据"],
+      "部分交付": ["--rd-accent-earth", "已有交付，仍有缺口"],
+      "推进中": ["--rd-action-primary", "当前正在实施"],
+      "待接入": ["--rd-state-warning", "已明确待接的接口或环节"],
+      "待验证": ["--rd-accent-purple", "缺少所列验收证据"],
+      "规划": ["--rd-state-neutral", "候选或后续阶段"],
+      "仅契约": ["--rd-state-neutral", "文档、静态合同或受限外壳"],
+      "暂停": ["--rd-accent-rouge", "等待恢复条件"]
+    };
+    const get = id => document.getElementById(id);
+    const diagram = get("diagram");
+    const detail = get("detail");
+    const viewport = get("viewport");
+    const search = get("search");
+    const filter = get("filter");
+    const root = nodes.find(node => !node.parent);
+    const overviewBranches = [root.id, ...children.get(root.id)];
+    const narrow = window.matchMedia("(max-width: 760px)");
+    const initialZoom = () => narrow.matches ? 0.8 : 1;
+    let zoom = initialZoom();
+    let opened = new Set(overviewBranches);
+    let selected = root.id;
+
+    function element(tag, className, content) {
+      const result = document.createElement(tag);
+      if (className) result.className = className;
+      if (content !== undefined) result.textContent = content;
+      return result;
+    }
+    function button(label, className, action) {
+      const result = element("button", className, label);
+      result.type = "button";
+      result.addEventListener("click", action);
+      return result;
+    }
+    function badge(status, label = status) {
+      const result = element("span", "state", label);
+      result.style.setProperty("--tone", "var(" + states[status][0] + ")");
+      return result;
+    }
+    for (const [status, [, meaning]] of Object.entries(states)) {
+      filter.add(new Option(status, status));
+      get("legend").append(badge(status, status + " · " + meaning));
+    }
+    function ancestors(id) {
+      const path = [];
+      for (let node = byId.get(id); node; node = byId.get(node.parent)) path.unshift(node.id);
+      return path;
+    }
+    function section(title) {
+      const part = element("section", "section");
+      part.append(element("h3", "", title));
+      detail.append(part);
+      return part;
+    }
+    function showRelations(title, edges) {
+      if (Object.keys(edges).length === 0) return;
+      const part = section(title);
+      for (const [id, relation] of Object.entries(edges)) {
+        const link = button(byId.get(id).title, "relation", () => jump(id));
+        link.append(element("small", "", relation));
+        part.append(link);
+      }
+    }
+    function showDetail() {
+      const node = byId.get(selected);
+      detail.replaceChildren();
+      detail.append(button("回到图中节点 ↑", "mobile-back", () => {
+        viewport.scrollIntoView({block: "center"});
+        reveal(true);
+      }));
+      const path = ancestors(selected).slice(0, -1).map(id => byId.get(id).title);
+      detail.append(element("div", "path", path.join(" › ") || "项目总览"),
+        element("h2", "", node.title), badge(node.status),
+        element("p", "stage", node.stage), element("p", "note", node.note));
+      const kids = children.get(selected);
+      if (kids.length) {
+        const chips = element("div", "chips");
+        for (const id of kids) chips.append(button(byId.get(id).title, "chip", () => jump(id)));
+        section("下一级模块").append(chips);
+      }
+      showRelations("上游 · 输入或前提", node.upstream);
+      showRelations("下游 · 使用方或后续阶段", downstream.get(selected));
+      const sources = section("状态与范围依据");
+      for (const [path, title] of node.sources) {
+        const link = element("a", "source", title + " ↗");
+        link.href = "../../" + path;
+        link.title = path;
+        sources.append(link);
+      }
+      detail.scrollTop = 0;
+    }
+    function reveal(focusCard = false) {
+      const card = get("card-" + selected);
+      if (!card) return;
+      const box = card.getBoundingClientRect();
+      const frame = viewport.getBoundingClientRect();
+      if (box.left < frame.left || box.right > frame.right) viewport.scrollLeft += box.left - frame.left - 16;
+      if (box.top < frame.top || box.bottom > frame.bottom) viewport.scrollTop += box.top - frame.top - (frame.height - box.height) / 2;
+      if (focusCard) card.querySelector(".pick").focus({preventScroll: true});
+    }
+    function setLocation() {
+      history.replaceState(null, "", "#" + selected);
+    }
+    function select(id) {
+      const prior = get("card-" + selected);
+      if (prior) {
+        prior.classList.remove("selected");
+        prior.querySelector(".pick").setAttribute("aria-pressed", "false");
+      }
+      selected = id;
+      const card = get("card-" + id);
+      card.classList.add("selected");
+      card.querySelector(".pick").setAttribute("aria-pressed", "true");
+      showDetail();
+      setLocation();
+      if (narrow.matches) detail.focus();
+    }
+    function jump(id, focusCard = true) {
+      search.value = filter.value = "";
+      for (const ancestor of ancestors(id).slice(0, -1)) opened.add(ancestor);
+      selected = id;
+      draw();
+      reveal(focusCard);
+      if (focusCard) setLocation();
+    }
+    function draw() {
+      const query = search.value.trim().toLowerCase();
+      const filtering = Boolean(query || filter.value);
+      const hits = nodes.filter(node => {
+        const fields = [node.title, node.id, node.status, node.stage, node.note, ...node.sources.flat()];
+        return (!filter.value || node.status === filter.value) && (!query || fields.join(" ").toLowerCase().includes(query));
+      });
+      const matches = new Set(hits.map(node => node.id));
+      const visible = filtering ? new Set(hits.flatMap(node => ancestors(node.id))) : null;
+      diagram.replaceChildren();
+      get("expand").disabled = filtering;
+      if (!hits.length) {
+        get("count").textContent = "0 项匹配";
+        diagram.append(element("p", "empty", "没有匹配的模块。请更换关键词或状态。"));
+        detail.replaceChildren(button("清除筛选，返回总览", "chip", reset));
+        return;
+      }
+      if (filtering && !matches.has(selected)) selected = hits[0].id;
+      if (!filtering && ancestors(selected).slice(0, -1).some(id => !opened.has(id))) selected = root.id;
+      let displayed = 0;
+      function branch(id, depth) {
+        displayed++;
+        const node = byId.get(id);
+        const group = element("div", "group");
+        const card = element("div", "card");
+        card.id = "card-" + id;
+        card.classList.toggle("root", depth === 0);
+        card.classList.toggle("group-card", depth === 1);
+        card.classList.toggle("selected", id === selected);
+        card.classList.toggle("ancestor", filtering && !matches.has(id));
+        const pick = button("", "pick", () => select(id));
+        pick.setAttribute("aria-pressed", String(id === selected));
+        pick.title = node.stage;
+        pick.append(element("strong", "", node.title), badge(node.status), element("span", "card-stage", node.stage));
+        card.append(pick);
+        const kids = children.get(id).filter(child => !visible || visible.has(child));
+        const expanded = filtering || opened.has(id);
+        if (kids.length && !filtering) {
+          const fold = button(expanded ? "−" : "+", "fold", () => {
+            if (expanded) opened.delete(id);
+            else opened.add(id);
+            selected = id;
+            draw();
+            reveal();
+            get("card-" + id).querySelector(".fold").focus({preventScroll: true});
+            setLocation();
+          });
+          fold.setAttribute("aria-expanded", String(expanded));
+          fold.setAttribute("aria-label", (expanded ? "折叠" : "展开") + node.title);
+          card.append(fold);
+        }
+        group.append(card);
+        if (kids.length && expanded) {
+          const list = element("div", "children");
+          for (const child of kids) {
+            const row = element("div", "branch");
+            row.append(branch(child, depth + 1));
+            list.append(row);
+          }
+          group.append(list);
+        }
+        return group;
+      }
+      diagram.append(branch(root.id, 0));
+      get("count").textContent = filtering ? hits.length + " 项匹配 · 含归属路径" : displayed + " / " + nodes.length + " 个节点";
+      showDetail();
+    }
+    function setZoom(next) {
+      zoom = Math.max(0.5, Math.min(1.6, Math.round(next * 10) / 10));
+      diagram.style.zoom = zoom;
+      get("scale").textContent = Math.round(100 * zoom) + "%";
+      get("minus").disabled = zoom === 0.5;
+      get("plus").disabled = zoom === 1.6;
+    }
+    function reset() {
+      search.value = filter.value = "";
+      opened = new Set(overviewBranches);
+      selected = root.id;
+      setZoom(initialZoom());
+      draw();
+      viewport.scrollTo(0, 0);
+      setLocation();
+      get("overview").focus({preventScroll: true});
+    }
+    function applyFilter() {
+      draw();
+      reveal();
+      if (get("card-" + selected)) setLocation();
+    }
+    search.addEventListener("input", applyFilter);
+    filter.addEventListener("change", applyFilter);
+    get("overview").addEventListener("click", reset);
+    get("expand").addEventListener("click", () => {
+      opened = new Set(nodes.map(node => node.id));
+      draw();
+      reveal();
+    });
+    get("minus").addEventListener("click", () => { setZoom(zoom - 0.1); reveal(); });
+    get("plus").addEventListener("click", () => { setZoom(zoom + 0.1); reveal(); });
+    get("focus-node").addEventListener("click", () => {
+      opened.add(data.focus);
+      jump(data.focus);
+    });
+    function openLocation() {
+      const id = location.hash.slice(1);
+      if (byId.has(id)) jump(id, false);
+      else draw();
+    }
+    setZoom(zoom);
+    openLocation();
+    window.addEventListener("hashchange", openLocation);
+  </script>
+</body>
+</html>
