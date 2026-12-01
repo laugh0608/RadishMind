@@ -1,3 +1,4 @@
+import { developmentHref, developmentTasksAnchor, isDevelopmentTasksRoute } from "../features/development-tasks/route.ts";
 import { isLocalWorkbench } from "../runtime/workbenchConfiguration.ts";
 import { useTranslation } from "react-i18next";
 import { LanguageSelector } from "../i18n/LanguageSelector.tsx";
@@ -27,6 +28,7 @@ type ProductNavigationCounts = {
 type ProductNavigationProps = {
   activeWorkspaceId: string;
   apiKeysAnchor: "#workspace-api-keys";
+  developmentApplicationId: string;
   counts: ProductNavigationCounts;
   sourceConfig: ControlPlaneReadDevLiveConfig;
   sourceState: ControlPlaneReadDevLiveLoadState;
@@ -38,6 +40,7 @@ const PRIMARY_LINKS = [
   { href: "#workspace-operations-inbox", label: "inbox", icon: "inbox", countKey: "inbox" },
   { href: "#workspace-applications", label: "applications", icon: "application", countKey: "applications" },
   { href: "#workspace-workflow-definitions", label: "workflows", icon: "workflow", countKey: "workflows" },
+  { href: developmentTasksAnchor, label: "developmentTasks", icon: "workflow", countKey: null },
   { href: "#workspace-api-keys", label: "apiKeys", icon: "key", countKey: "apiKeys" },
   { href: "#admin-control-plane", label: "admin", icon: "admin", countKey: null },
 ] as const;
@@ -102,6 +105,7 @@ const SECONDARY_GROUPS = [
 export function ProductNavigation({
   activeWorkspaceId,
   apiKeysAnchor,
+  developmentApplicationId,
   counts,
   sourceConfig,
   sourceState,
@@ -130,6 +134,7 @@ export function ProductNavigation({
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
 
+  const taskHref = developmentApplicationId ? developmentHref(activeWorkspaceId, developmentApplicationId) : developmentTasksAnchor;
   return (
     <aside className="product-nav" aria-label={t($ => $.navigation)}>
       <div className="product-nav-mobile-bar">
@@ -145,7 +150,7 @@ export function ProductNavigation({
               workspaceChoices={workspaceChoices}
             />
             <LanguageSelector />
-            <NavigationLinks activeHash={activeHash} apiKeysAnchor={apiKeysAnchor} counts={counts} />
+            <NavigationLinks activeHash={activeHash} apiKeysAnchor={apiKeysAnchor} taskHref={taskHref} counts={counts} />
           </div>
         </details>
       </div>
@@ -159,7 +164,7 @@ export function ProductNavigation({
           onActiveWorkspaceSwitch={switchWorkspace}
           workspaceChoices={workspaceChoices}
         />
-        <NavigationLinks activeHash={activeHash} apiKeysAnchor={apiKeysAnchor} counts={counts} />
+        <NavigationLinks activeHash={activeHash} apiKeysAnchor={apiKeysAnchor} taskHref={taskHref} counts={counts} />
         <LanguageSelector />
         <div className="product-nav-environment">
           <span aria-hidden="true">△</span>
@@ -261,10 +266,12 @@ function WorkspaceSwitcher({
 function NavigationLinks({
   activeHash,
   apiKeysAnchor,
+  taskHref,
   counts,
 }: {
   activeHash: string;
   apiKeysAnchor: ProductNavigationProps["apiKeysAnchor"];
+  taskHref: string;
   counts: ProductNavigationCounts;
 }) {
   const { t } = useTranslation("shell");
@@ -274,14 +281,15 @@ function NavigationLinks({
     <nav className="product-nav-links" aria-label={t($ => $.sections)}>
       <div className="product-nav-group">
         <span className="product-nav-group-label">{t($ => $.workspace)}</span>
-        {PRIMARY_LINKS.filter(link => !isLocalWorkbench() || link.label !== "admin").map((link) => {
-          const href = link.countKey === "apiKeys" ? apiKeysAnchor : link.href;
+        {PRIMARY_LINKS.filter(link => isLocalWorkbench() ? link.label !== "admin" : link.label !== "developmentTasks").map((link) => {
+          const href = link.countKey === "apiKeys" ? apiKeysAnchor
+            : link.label === "developmentTasks" ? taskHref : link.href;
           const count = link.countKey ? counts[link.countKey] : null;
           return (
             <a
               key={href}
               href={href}
-              aria-current={activePrimaryHref === href ? "page" : undefined}
+              aria-current={activePrimaryHref === (link.label === "developmentTasks" ? developmentTasksAnchor : href) ? "page" : undefined}
             >
               <span className="product-nav-link-main">
                 <span className="product-nav-icon"><NavigationIcon name={link.icon} /></span>
@@ -330,6 +338,7 @@ function primaryNavigationHref(
   activeHash: string,
   apiKeysAnchor: ProductNavigationProps["apiKeysAnchor"],
 ): string | null {
+  if (isDevelopmentTasksRoute(activeHash)) return developmentTasksAnchor;
   const exactPrimary = PRIMARY_LINKS.map((link) => link.countKey === "apiKeys" ? apiKeysAnchor : link.href)
     .find((href) => href === activeHash);
   if (exactPrimary) return exactPrimary;

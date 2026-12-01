@@ -20,6 +20,7 @@ export const shell = {
 },
   sourceStates: { idle: "Not loaded", loading: "Loading", ready: "Ready", failed: "Failed" },
   "links": {
+    "developmentTasks": "Development tasks",
     "overview": "Overview",
     "inbox": "Operations inbox",
     "applications": "Applications",

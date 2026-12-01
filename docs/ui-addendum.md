@@ -50,9 +50,9 @@ RadishMind 是 Radish 家族中的 AI 工具、工作流、模型网关和 Copil
 
 语言入口位于桌面导航底部、移动菜单内、认证页页头及账户安全 / 确认 / 邀请认领弹层。语言变化不得清空表单、重发业务请求或改变业务 `locale`；保留协议标识、状态样式与用户原文。实施时检查中英文长度、内部容器溢出和可访问名称，继续沿用本附录的视觉与 token 规则。
 
-## 规划中的开发团队工作区
+## 受控开发工作区
 
-[多 Agent 协同与受控软件开发团队](features/workflow/controlled-software-development-team-v1.md)拟在正式 User Workspace 内提供计划授权及候选交付审阅，复用项目语义 token、组件、作用域与双语规则。单 Agent 首版已按 A 级（8 分）完成六个 Pencil 代表面，覆盖桌面计划 / 执行 / 审阅、窄屏、取消未确认与保存风险，索引和合同对应见[交互子专题](features/workflow/controlled-software-development-team/collaboration-workspace-ui-v1.md#单-agent-代表面与合同对应)。2026-11-10 项目所有者已确认六幅最终视觉。React 与浏览器验收属于阶段 1，团队配置与群聊后置。
+[多 Agent 协同与受控软件开发团队](features/workflow/controlled-software-development-team-v1.md)在正式 User Workspace 内提供单 Agent 计划授权及候选交付审阅，复用项目语义 token、组件、作用域与双语规则。单 Agent 首版已按 A 级（8 分）完成六个 Pencil 代表面，覆盖桌面计划 / 执行 / 审阅、窄屏、取消未确认与保存风险，索引和合同对应见[交互子专题](features/workflow/controlled-software-development-team/collaboration-workspace-ui-v1.md#单-agent-代表面与合同对应)。2026-11-10 项目所有者已确认六幅最终视觉。阶段 1 React 页面已实现，并用合成 API 验证桌面与窄屏交付流程。真实执行联调、团队配置和群聊按各自阶段推进。
 
 ## Token 与构建映射
 

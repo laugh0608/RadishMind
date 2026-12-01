@@ -1,5 +1,8 @@
 import { LocalWorkbenchBoundary, LocalWorkbenchStatus } from "../features/local-workbench/LocalWorkbenchBoundary.tsx";
 import { readWebConfigurationEnvironment, isLocalWorkbench } from "../runtime/workbenchConfiguration.ts";
+import { useLocalIdentity } from "../features/local-identity/localIdentityContext.ts";
+import { availableIdentityWorkspaces } from "../features/local-identity/localIdentityWorkspaceAccess.ts";
+import { developmentHref, isDevelopmentTasksRoute, parseDevelopmentRoute } from "../features/development-tasks/route.ts";
 import { useTranslation } from "react-i18next";
 import { lazy, Suspense, useEffect, useMemo, useState, type KeyboardEvent } from "react";
 
@@ -130,6 +133,7 @@ const ApplicationStatePreview = lazy(() => import("../features/control-plane-rea
 const RouteCard = lazy(() => import("../features/control-plane-read/workflowReadEvidencePanels.tsx").then(module => ({ default: module.RouteCard })));
 const StatePreview = lazy(() => import("../features/control-plane-read/workflowReadEvidencePanels.tsx").then(module => ({ default: module.StatePreview })));
 
+const DevelopmentTasksRoute = lazy(() => import("../features/development-tasks/DevelopmentTasksRoute.tsx"));
 const WorkspaceUsageQuotaPanel = lazy(() => import("../features/control-plane-read/workspaceUsageQuotaPanel.tsx"));
 const WorkspaceOperationsInboxPanel = lazy(() => import("../features/control-plane-read/workspaceOperationsInboxPanel").then(module => ({ default: module.WorkspaceOperationsInboxPanel })));
 const WorkspaceProductOverviewPanel = lazy(() => import("../features/control-plane-read/workspaceProductOverviewPanel").then(module => ({ default: module.WorkspaceProductOverviewPanel })));
@@ -202,9 +206,22 @@ export function App() {
 
 function ProductApp() {
   const { t } = useTranslation("shell");
-  const [activeWorkspaceId, setActiveWorkspaceId] = useState(
-    () => normalizeActiveWorkspaceId(devLiveConfig.workspaceId ?? "") ?? "workspace_demo",
-  );
+  const identity = useLocalIdentity();
+  const [developmentHash, setDevelopmentHash] = useState(() => isDevelopmentTasksRoute(window.location.hash) ? window.location.hash : "");
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState(() => {
+    const workspace = isLocalWorkbench() ? parseDevelopmentRoute(window.location.hash)?.workspaceId : undefined;
+    if (workspace && identity && availableIdentityWorkspaces(identity.profile).some(member =>
+      member.workspaceId === workspace && member.tenantRef === devLiveConfig.tenantRef)) return workspace;
+    return normalizeActiveWorkspaceId(devLiveConfig.workspaceId ?? "") ?? "workspace_demo";
+  });
+  useEffect(() => {
+    const update = () => {
+      const hash = window.location.hash;
+      setDevelopmentHash(isDevelopmentTasksRoute(hash) ? hash : "");
+    };
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
   const activeDevLiveConfig = useMemo(
     () => ({ ...devLiveConfig, workspaceId: activeWorkspaceId }),
     [activeWorkspaceId],
@@ -837,7 +854,8 @@ function ProductApp() {
     return true;
   };
 
-  if (isLocalWorkbench() && devLiveState.status !== "ready") {
+  const showDevelopmentTasks = isLocalWorkbench() && Boolean(developmentHash);
+  if (isLocalWorkbench() && !showDevelopmentTasks && devLiveState.status !== "ready") {
     return <main className="surface-band workbench-first-entry" role={devLiveState.status === "failed" ? "alert" : "status"}>
       <LocalWorkbenchStatus />
       <p>{devLiveState.status === "failed" ? t($ => $.localPersistence.loadFailed) : t($ => $.localPersistence.loading)}</p>
@@ -845,12 +863,15 @@ function ProductApp() {
     </main>;
   }
   const hasUserWorkflowDraft = activeWorkflowDraft.localOnlyInteraction === "local_edit" || savedDraftConsumerState.currentDraftVersion > 0;
+  const developmentApplicationId = applicationDevelopmentWorkspaceContext.workspaceId === activeWorkspaceId
+    ? applicationDevelopmentWorkspaceContext.applicationId : "";
   const workbenchWorkflowSelected = applicationDevelopmentWorkspaceContext.applicationKind === "workflow_copilot";
   return (
     <main className="product-shell" data-rd-profile="workbench">
       <ProductNavigation
         activeWorkspaceId={activeWorkspaceId}
         apiKeysAnchor="#workspace-api-keys"
+        developmentApplicationId={developmentApplicationId}
         counts={{
           inbox: workspaceOperationsInbox.items.length,
           applications: workspaceApplications.applications.length,
@@ -862,7 +883,12 @@ function ProductApp() {
         onActiveWorkspaceSwitch={handleActiveWorkspaceSwitch}
       />
 
-      <section className="product-workspace" aria-label={t($ => $.appShell.controlPlaneShell)}>
+      <section className={showDevelopmentTasks ? "product-workspace product-workspace-development" : "product-workspace"} aria-label={t($ => $.appShell.controlPlaneShell)}>
+        {showDevelopmentTasks ? (
+          <Suspense fallback={<p role="status">{t($ => $.appShell.loadingWorkspace)}</p>}>
+            <DevelopmentTasksRoute hash={developmentHash} workspaceId={activeWorkspaceId} selectedApplicationId={developmentApplicationId} />
+          </Suspense>
+        ) : <>
         <LocalWorkbenchStatus />
         <Suspense fallback={null}>
           <WorkspaceProductOverviewPanel
@@ -998,6 +1024,9 @@ function ProductApp() {
               onSnapshotChange={setApplicationCatalogSnapshot}
             />
           </Suspense>
+
+          {isLocalWorkbench() && developmentApplicationId && <a className="dev-task-entry"
+            href={developmentHref(activeWorkspaceId, developmentApplicationId)}>{t($ => $.links.developmentTasks)}</a>}
 
           {!applicationCatalogLive ? (
             <div className="application-list" aria-label={t($ => $.appShell.workspaceApplications)}>
@@ -1391,6 +1420,7 @@ function ProductApp() {
             </div>
           </div>
         </section>
+        </>}
         </>}
       </section>
     </main>

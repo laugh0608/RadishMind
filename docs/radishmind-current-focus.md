@@ -1,6 +1,6 @@
 # RadishMind 当前推进焦点
 
-更新时间：2026-12-01（阶段 1 公开 HTTP 接入完成，进入正式 Web 接线）
+更新时间：2026-12-01（阶段 1 正式 Web 已接入，待真实隔离联调）
 
 ## 文档职责
 
@@ -34,7 +34,7 @@
 
 工作台已接入公开合同的 16 个路由，包括尝试事件分页、临时候选预览和显式保存。隔离测试覆盖断线重读、序号断档、撤权、终止未确认、快照缺失或过期、摘要变化、幂等保存与重启后精确重读。执行仍需显式配置。[公开 HTTP 合同](contracts/development-task-delivery-v1.md#公开-http-面)
 
-**下一步接入正式 Web 的单 Agent 交付流程。** 按已确认的六幅代表面接入确认、运行、取消、审阅、保存和历史重读。验证固定任务在浏览器内可走完整流程，刷新与断线只恢复原记录，权限变化后停止读取。真实 Docker 回收与冻结 SDK 的工作台联调单独安排。[阶段 1 实施与验收](features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md#阶段-1单-agent-隔离开发交付)
+**下一步在明确授权的工作台运行窗口完成真实隔离联调。** 正式 Web 已接入应用内开发任务、确认、运行、取消、候选审阅、显式保存和历史精确重读。合成 API 的浏览器验证覆盖桌面与窄屏、回执恢复、刷新及断线读取。下一批用冻结 SDK 与真实 Docker 验证固定响应 Go 任务的正常交付、运行中取消、资源回收与重启重读，形成阶段 1 技术出口证据。[阶段 1 实施与验收](features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md#阶段-1单-agent-隔离开发交付)
 
 已有原生 HTTP 固定上游技术条件、SDK 工具往返与联合任务证据保持，只有候选 / 配置变化或相关失败触发复验。真实厂商资格、完整输入计量和费用窗口仍未验收，真实模型暂停、通道默认关闭。
 

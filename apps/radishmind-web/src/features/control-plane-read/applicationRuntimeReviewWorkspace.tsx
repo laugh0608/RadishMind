@@ -17,6 +17,7 @@ import { requestGatewayRequestHistoryReview } from "./modelGatewayPlaygroundEven
 const ModelGatewayPlaygroundPanel = lazy(() => import("./modelGatewayPlaygroundPanel.tsx"));
 const ModelGatewayRequestHistoryPanel = lazy(() => import("./modelGatewayRequestHistoryPanel.tsx"));
 const ApplicationOperationsPanel = lazy(() => import("./applicationOperationsPanel.tsx"));
+const DevelopmentResultLinks = lazy(() => import("../development-tasks/DevelopmentResultLinks.tsx"));
 const ApplicationResultArtifactLibraryPanel = lazy(() => import("./applicationResultArtifactLibraryPanel.tsx"));
 
 const RUNTIME_REVIEW_TASKS: ReadonlyArray<{
@@ -198,6 +199,8 @@ export default function ApplicationRuntimeReviewWorkspace({
               />
             </div>
             <div hidden={activeSurface !== "results"} className="application-runtime-review-owner-panel">
+              {isLocalWorkbench() && activeSurface === "results" &&
+                <DevelopmentResultLinks applicationId={context.applicationId} workspaceId={context.workspaceId} owner={context.ownerSubjectRef} />}
               <ApplicationResultArtifactLibraryPanel
                 applicationId={context.applicationId}
                 applicationName={context.displayName}
