@@ -189,7 +189,7 @@
     },
     {
       "id": "workbench", "parent": "workspace", "title": "本机持久工作台",
-      "status": "部分交付", "stage": "宿主机与 ARM64 已验",
+      "status": "部分交付", "stage": "宿主机与两种容器架构技术证据",
       "note": "同一入口提供正式 Web、Go 平台和受控 Python 工作进程，以本地会话和共享 SQLite 支撑 Prompt 与 Workflow。",
       "sources": [
         ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"]
@@ -208,7 +208,7 @@
     {
       "id": "wb-backup", "parent": "workbench", "title": "冷备份、升级与恢复",
       "status": "阶段已验", "stage": "本机数据生命周期",
-      "note": "按数据目录冷备份并恢复至新目录，已验证宿主机与 ARM64 容器之间的备份迁移。",
+      "note": "按数据目录冷备份并恢复至新目录。已验证宿主机与 ARM64 容器间的备份迁移，以及仿真 AMD64 容器内的新目录恢复。",
       "sources": [
         ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"]
       ],
@@ -217,7 +217,7 @@
     {
       "id": "wb-platform", "parent": "workbench", "title": "平台与独立用户验收",
       "status": "待验证", "stage": "独立使用暂缓",
-      "note": "已有宿主机 Chrome 与 linux/arm64 证据。Windows PowerShell、linux/amd64 及独立用户持续使用仍缺验收记录。",
+      "note": "已有宿主机 Chrome、ARM64 容器与仿真 AMD64 容器的技术证据。Windows PowerShell、原生 x86-64 宿主及独立用户持续使用仍待验收。",
       "sources": [
         ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"],
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]

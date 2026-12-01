@@ -13,7 +13,7 @@
 - 2026-11-14 已停用 Pencil。单 Agent 已确认的六幅稿继续用于阶段 1，新 UI 任务按[代表设计协作模型](features/user-workspace/radishmind-family-ui-productization-v1.md#代表设计协作模型)评审。
 
 - **阶段 1 的正式 Web 单 Agent 技术交付已验收，当前停在真实单 Agent 价值复核的进入条件。** 阶段 0 四项退出条件已通过，正式采用冻结的 OpenHands SDK `1.59.0+radishmind.1` 作为固定 Go 单 Agent 的受限编码执行层。公开合同、范围与 A 级画板已获项目所有者确认。[阶段 0 结论](task-cards/development-task-probe-v1-plan.md#2026-11-25-sdk-接收确认与阶段-0-采用复评)
-- [本机持久工作台](features/user-workspace/local-persistent-workbench-delivery-v1.md)继续作为交付基座；宿主机与 `linux/arm64` 容器已有技术证据，独立用户验收未完成且按要求暂不安排。Windows PowerShell、`linux/amd64` 和真实模型质量不由已有证据推定通过。
+- [本机持久工作台](features/user-workspace/local-persistent-workbench-delivery-v1.md)继续作为交付基座；宿主机、`linux/arm64` 容器和 OrbStack 仿真下的 `linux/amd64` 容器已有技术证据。Windows PowerShell 和原生 x86-64 宿主仍待验收，独立用户试用按要求暂不安排。
 - 成熟度保持**内部开发者预览**。本机交付、真实任务效果与按需共享 / 业务接入的顺序保持；跨版本回归审查仍为候选。真实模型试用继续暂停，固定响应执行需显式配置。
 
 <a id="next-actions"></a>
@@ -44,7 +44,7 @@
 
 **下一步是有限真实单 Agent 价值复核，当前等待模型窗口。** 恢复须明确提供方工具资格、完整输入计量、有限任务、数据、时间和费用授权。复核记录完成质量、人工干预、失败与成本，据此决定继续、修正或暂缓团队建设。完整团队对比仍在阶段 4，详见[价值复核点](features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md#single-agent-value-review)。
 
-本机工作台的独立用户首次 / 持续使用仍是交付待办，按所有者要求暂不安排；Windows PowerShell、linux/amd64 与真实模型质量不由已有证据推定。
+本机工作台已补齐仿真 `linux/amd64` 容器的固定响应、冷重启和新目录恢复证据。Windows PowerShell 与原生 x86-64 宿主仍待验收。独立用户首次与持续使用按所有者要求暂缓。[AMD64 验收记录](devlogs/2026-W49.md#2026-12-01-linuxamd64-工作台技术验收)
 
 ## 阶段顺位与进入条件
 

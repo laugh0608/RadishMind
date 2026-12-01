@@ -2,7 +2,7 @@
 
 更新时间：2026-12-01
 
-状态：命令、配置、Web 接线和运维实现已完成；2026-10-31 宿主机 Chrome 的首次使用、Prompt / Workflow、显式保存、冷重启与新目录恢复已完成固定响应验收，证据见 [W44 周志](../devlogs/2026-W44.md#2026-10-31-宿主机工作台验收与修复)。另行授权的 `linux/arm64` Docker 构建 / 运行、挂载限制、重启及容器与宿主机备份迁移也已通过技术验收，见 [Docker 验收记录](../devlogs/2026-W44.md#2026-10-31-docker-工作台交付验收)。`linux/amd64`、Windows PowerShell 和独立用户试用尚未验收；真实模型窗口继续暂停。
+状态：命令、配置、Web 接线和运维实现已完成；2026-10-31 宿主机 Chrome 的首次使用、Prompt / Workflow、显式保存、冷重启与新目录恢复已完成固定响应验收，证据见 [W44 周志](../devlogs/2026-W44.md#2026-10-31-宿主机工作台验收与修复)。另行授权的 `linux/arm64` Docker 构建 / 运行、挂载限制、重启及容器与宿主机备份迁移也已通过技术验收，见 [Docker 验收记录](../devlogs/2026-W44.md#2026-10-31-docker-工作台交付验收)。已在 OrbStack 仿真环境补齐 `linux/amd64` 固定响应技术证据。Windows PowerShell、原生 x86-64 宿主和独立用户试用仍待验收，真实模型窗口继续暂停。[AMD64 验收](../devlogs/2026-W49.md#2026-12-01-linuxamd64-工作台技术验收)
 
 范围与停止线见[交付专题](../features/user-workspace/local-persistent-workbench-delivery-v1.md)。工作台只面向回环地址上的内部开发者预览，使用既有本地 Session 和 SQLite。Prompt 与基本 Workflow 共用同一配置；旧开发入口、PostgreSQL 和生产门禁保持各自边界。
 
@@ -143,7 +143,7 @@ docker compose --env-file deploy/.env.workbench -f deploy/docker-compose.workben
 docker compose --env-file deploy/.env.workbench -f deploy/docker-compose.workbench.yaml up --no-build
 ```
 
-根文件系统只读，只有数据目录和临时目录可写；配置 / 凭据只读挂载。容器非 root、无额外 capability、不自动重启，停止宽限期为 30 秒，日志有界。健康检查不调用模型，只证明服务已通过启动检查并回应 `/healthz`。2026-10-31 已实际验证本机 `linux/arm64` 构建 / 运行、正常停止、挂载权限与只读限制；`linux/amd64` 仍待实际验收。健康检查通过不能代替 Prompt / Workflow 执行、显式结果保存或独立用户验收。
+根文件系统只读，只有数据目录和临时目录可写；配置 / 凭据只读挂载。容器非 root、无额外 capability、不自动重启，停止宽限期为 30 秒，日志有界。健康检查不调用模型，只证明服务已通过启动检查并回应 `/healthz`。2026-10-31 已实际验证 `linux/arm64` 构建、运行与备份迁移。2026-12-01 在 OrbStack 仿真环境验证 `linux/amd64` 构建、固定响应执行、正常停止、只读挂载、冷重启与新目录恢复。健康检查通过不能代替 Prompt / Workflow 执行、显式结果保存或独立用户验收。
 
 ## Docker 备份与载体迁移
 
