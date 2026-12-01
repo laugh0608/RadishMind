@@ -3206,6 +3206,7 @@ h4 {
 
 .gateway-request-attempt-lineage {
   display: grid;
+  overflow-wrap: anywhere;
   gap: 12px;
   margin: 14px 0;
   padding: 14px;

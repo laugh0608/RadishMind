@@ -60,7 +60,7 @@
 
 外部条件提前齐备时可以明确重排下一窗口；不自动并行开多条主线。真实故障与安全问题优先处理，具体条件见[路线图](radishmind-roadmap.md#后续开发方向2026-10-26)。
 
-已登记未来能力：[Gateway 路由决策解释与尝试轨迹](features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md)。随阶段 1 运行详情设计统筹，首版仅采用公开交付合同必需且有可信关联的运行信息；完整调用链解释、历史回放和策略优化后置，不阻塞单 Agent 出口；应用观测 `no_entry` 保持。
+模型窗口暂停期间，既有 Gateway 请求详情已交付单次路由解释。范围为冻结备用目标、已记录的上游模型、回退或停止原因与估算覆盖。开发运行详情的扩展、完整历史回放和策略优化留待具体需求；应用观测仍为 `no_entry`。[Gateway 功能专题](features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md#2026-12-01-首批单次请求解释)
 
 ## 已完成范围与剩余边界
 

@@ -408,6 +408,7 @@ export async function readGatewayRequestHistoryDetail(
     throw new GatewayRequestHistoryError(body.failure_code || "gateway_request_record_not_found");
   }
   if (!response.ok) throw new GatewayRequestHistoryError("gateway_request_store_unavailable");
+  if (body.request.request_id !== requestId) throw new GatewayRequestHistoryError("gateway_request_response_invalid");
   return mapGatewayRequestDetail(body.request);
 }
 

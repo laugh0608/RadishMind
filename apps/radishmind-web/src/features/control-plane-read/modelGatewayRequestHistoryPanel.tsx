@@ -17,6 +17,7 @@ import {
   type GatewayRequestHistoryFilter,
   type GatewayRequestHistorySummary,
 } from "./modelGatewayRequestHistoryConsumer.ts";
+import { explainGatewayFallback, knownGatewayAttemptCost } from "./modelGatewayRequestRouteExplanation.ts";
 import { MODEL_GATEWAY_REQUEST_REVIEW_EVENT, type ModelGatewayRequestReviewEventDetail } from "./modelGatewayPlaygroundEvents.ts";
 
 const baseConfig = readModelGatewayRequestHistoryConfig();
@@ -46,6 +47,7 @@ export default function ModelGatewayRequestHistoryPanel({
   const [detailFailure, setDetailFailure] = useState("");
   const config = useMemo(() => ({ ...baseConfig, ...reviewScope }), [reviewScope]);
   const scopeGeneration = useRef(0);
+  const detailReadSequence = useRef(0);
   const handoffInFlight = useRef(false);
   const previousActive = useRef(active);
   const historyRequests = useRef(history.requests);
@@ -115,6 +117,7 @@ export default function ModelGatewayRequestHistoryPanel({
         !workspaceScopeMatches || baseConfig.mode !== "dev_gateway_request_history_http") return;
       const reviewConfig = { ...baseConfig, applicationId: nextApplicationId, consumerRef: nextConsumerRef };
       const generation = scopeGeneration.current + 1;
+      const detailRead = ++detailReadSequence.current;
       scopeGeneration.current = generation;
       handoffInFlight.current = true;
       setReviewScope({ applicationId: nextApplicationId, consumerRef: nextConsumerRef });
@@ -130,11 +133,13 @@ export default function ModelGatewayRequestHistoryPanel({
         if (scopeGeneration.current !== generation) return;
         handoffInFlight.current = false;
         setHistory(nextHistory);
-        setDetail(nextDetail);
+        if (detailReadSequence.current === detailRead) setDetail(nextDetail);
       }).catch((error: unknown) => {
         if (scopeGeneration.current !== generation) return;
         handoffInFlight.current = false;
-        setDetailFailure(error instanceof GatewayRequestHistoryError ? error.code : "gateway_request_store_unavailable");
+        if (detailReadSequence.current === detailRead) {
+          setDetailFailure(error instanceof GatewayRequestHistoryError ? error.code : "gateway_request_store_unavailable");
+        }
         setHistory((current) => ({ ...current, status: "failed", failureCode: "gateway_request_store_unavailable" }));
       });
     }
@@ -145,14 +150,15 @@ export default function ModelGatewayRequestHistoryPanel({
   async function selectRequest(request: GatewayRequestHistorySummary) {
     if (!active || !workspaceScopeMatches) return;
     const generation = scopeGeneration.current;
+    const detailRead = ++detailReadSequence.current;
     setSelectedRequestId(request.requestId);
     setDetail(null);
     setDetailFailure("");
     try {
       const nextDetail = await readGatewayRequestHistoryDetail(config, request.requestId);
-      if (scopeGeneration.current === generation) setDetail(nextDetail);
+      if (scopeGeneration.current === generation && detailReadSequence.current === detailRead) setDetail(nextDetail);
     } catch (error) {
-      if (scopeGeneration.current !== generation) return;
+      if (scopeGeneration.current !== generation || detailReadSequence.current !== detailRead) return;
       setDetailFailure(error instanceof GatewayRequestHistoryError ? error.code : "gateway_request_store_unavailable");
     }
   }
@@ -243,7 +249,7 @@ export default function ModelGatewayRequestHistoryPanel({
                 </span>
                 <span>
                   <small>{t($ => $.requestHistory.costSnapshot)}</small>
-                  <strong>{request.attemptCostSummary ? `${cost(request.attemptCostSummary.knownCostMicros)} · ${gatewayReviewState(t, request.attemptCostSummary.coverage)}` : request.costEstimate.availability === "estimated" ? cost(request.costEstimate.estimatedCostMicros) : gatewayReviewState(t, request.costEstimate.availability)}</strong>
+                  <strong>{request.attemptCostSummary ? `${cost(knownGatewayAttemptCost(request.attemptCostSummary))} · ${gatewayReviewState(t, request.attemptCostSummary.coverage)}` : request.costEstimate.availability === "estimated" ? cost(request.costEstimate.estimatedCostMicros) : gatewayReviewState(t, request.costEstimate.availability)}</strong>
                   <small>{request.attemptCostSummary ? t($ => $.requestHistory.costCounts, { estimated: number(request.attemptCostSummary.estimatedAttemptCount), unknown: number(request.attemptCostSummary.unknownAttemptCount) }) : request.costEstimate.availability === "estimated" ? t($ => $.requestHistory.immutablePolicy, { version: request.costEstimate.pricingPolicyVersion ?? t($ => $.requestHistory.unavailable) }) : request.costEstimate.reason}</small>
                 </span>
                 <span><small>{t($ => $.requestHistory.started)}</small><strong>{<time dateTime={request.startedAt} title={request.startedAt}>{date(request.startedAt)}</time>}</strong></span>
@@ -303,6 +309,7 @@ function GatewayRequestDetail({ detail }: { detail: GatewayRequestHistoryDetail 
   const number = (value: number) => formatDisplayNumber(value, locale) ?? t($ => $.review.states.unavailable);
   const cost = (value: number | null) => value === null ? t($ => $.requestHistory.unavailable) : formatMicroUSD(value, locale) ?? t($ => $.review.states.unavailable);
   const date = (value: string) => formatDisplayDate(value, locale) ?? t($ => $.requestHistory.unavailable);
+  const fallback = explainGatewayFallback(detail);
   return (
     <article className="gateway-request-history-detail">
       <div className="model-gateway-overview-row-main">
@@ -324,7 +331,7 @@ function GatewayRequestDetail({ detail }: { detail: GatewayRequestHistoryDetail 
         <div><dt>{t($ => $.requestHistory.requestAudit)}</dt><dd>{detail.requestId} / {detail.auditRef}</dd></div>
         <div><dt>{t($ => $.requestHistory.record)}</dt><dd>{detail.schemaVersion} · {t($ => $.requestHistory.version, { version: detail.recordVersion })} · {detail.storeMode}{detail.staleStarted ? t($ => $.requestHistory.staleSuffix) : ""}</dd></div>
       </dl>
-      {detail.schemaVersion === "gateway_request_record.v3" && detail.attemptPlan ? (
+      {fallback && detail.attemptPlan ? (
         <section className="gateway-request-attempt-lineage" aria-label={t($ => $.requestHistory.providerAttemptLineage)}>
           <div className="model-gateway-overview-row-main">
             <div><p className="eyebrow">{t($ => $.requestHistory.durableLineage)}</p><h6>{gatewayReviewState(t, detail.attemptPlan.executionMode)}</h6></div>
@@ -334,6 +341,10 @@ function GatewayRequestDetail({ detail }: { detail: GatewayRequestHistoryDetail 
           </div>
           <p className="boundary-note">
             {t($ => $.requestHistory.planDetail, { mode: gatewayReviewState(t, detail.attemptPlan.fallbackMode), allowed: detail.fallbackAllowed ? t($ => $.requestHistory.allowed) : t($ => $.requestHistory.disabled), provider: detail.terminalProvider || t($ => $.requestHistory.unavailable), profile: detail.terminalProfile || t($ => $.requestHistory.unavailable) })}
+          </p>
+          <p className="boundary-note">
+            {fallback.target && <>{t($ => $.requestHistory.plannedBackup, { provider: fallback.target.providerId, model: fallback.target.upstreamModel })}{" "}</>}
+            {t($ => $.requestHistory.fallbackExplanation[fallback.reason])}
           </p>
           <div className="gateway-request-attempt-list">
             {detail.providerAttempts.map((attempt) => (
@@ -345,6 +356,7 @@ function GatewayRequestDetail({ detail }: { detail: GatewayRequestHistoryDetail 
                 <dl className="model-gateway-overview-meta">
                   <div><dt>{t($ => $.requestHistory.attemptId)}</dt><dd>{attempt.attemptId}</dd></div>
                   <div><dt>{t($ => $.requestHistory.configuredProfile)}</dt><dd>{attempt.configuredProfileId}</dd></div>
+                  <div><dt>{t($ => $.requestHistory.upstreamModel)}</dt><dd>{attempt.upstreamModel}</dd></div>
                   <div><dt>{t($ => $.requestHistory.quota)}</dt><dd>{attempt.quotaRejectionCode || attempt.quotaAdmissionId || t($ => $.requestHistory.notAdmitted)}</dd></div>
                   <div><dt>{t($ => $.requestHistory.duration)}</dt><dd>{attempt.durationMs} ms</dd></div>
                   <div><dt>{t($ => $.requestHistory.usage)}</dt><dd>{gatewayReviewState(t, attempt.usageAvailability)}{attempt.usageAvailability === "reported" ? ` · ${number(attempt.totalTokens)} token` : ""}</dd></div>
@@ -356,7 +368,7 @@ function GatewayRequestDetail({ detail }: { detail: GatewayRequestHistoryDetail 
             ))}
           </div>
           <p className="boundary-note">
-            {t($ => $.requestHistory.knownCost, { cost: cost(detail.attemptCostSummary?.knownCostMicros ?? null), coverage: gatewayReviewState(t, detail.attemptCostSummary?.coverage ?? "none"), estimated: detail.attemptCostSummary?.estimatedAttemptCount ?? t($ => $.requestHistory.unavailable), unknown: detail.attemptCostSummary?.unknownAttemptCount ?? t($ => $.requestHistory.unavailable) })}
+            {t($ => $.requestHistory.knownCost, { cost: cost(knownGatewayAttemptCost(detail.attemptCostSummary)), coverage: gatewayReviewState(t, detail.attemptCostSummary?.coverage ?? "none"), estimated: detail.attemptCostSummary?.estimatedAttemptCount ?? t($ => $.requestHistory.unavailable), unknown: detail.attemptCostSummary?.unknownAttemptCount ?? t($ => $.requestHistory.unavailable) })}
           </p>
         </section>
       ) : (

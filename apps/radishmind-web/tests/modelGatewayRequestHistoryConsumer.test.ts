@@ -9,6 +9,7 @@ import {
   readGatewayRequestHistoryDetail,
   type ModelGatewayRequestHistoryConfig,
 } from "../src/features/control-plane-read/modelGatewayRequestHistoryConsumer.ts";
+import { explainGatewayFallback, knownGatewayAttemptCost } from "../src/features/control-plane-read/modelGatewayRequestRouteExplanation.ts";
 
 const offline: ModelGatewayRequestHistoryConfig = {
   mode: "offline",
@@ -157,6 +158,7 @@ test("Gateway request history maps sanitized detail and usage availability", asy
     assert.equal(detail.consumerRef, "consumer_web_dev");
     assert.equal(detail.providerRouteGeneration, 3);
     assert.equal(detail.schemaVersion, "gateway_request_record.v2");
+    assert.equal(explainGatewayFallback(detail), null);
     assert.equal(detail.costEstimate.estimatedCostMicros, 17);
     assert.equal(detail.costEstimate.pricingPolicyVersion, 3);
   } finally {
@@ -205,9 +207,66 @@ test("Gateway request history strictly maps v3 attempt lineage and partial cost 
     assert.equal(detail.providerAttempts[1]?.status, "succeeded");
     assert.equal(detail.providerAttempts[1]?.totalTokens, 14);
     assert.equal(detail.terminalAttemptId, "request_gateway_v3.pa2");
+    assert.equal(knownGatewayAttemptCost(detail.attemptCostSummary), 17);
+    const fallback = explainGatewayFallback(detail);
+    assert.equal(fallback?.reason, "primaryFailureAllowedFallback");
+    assert.equal(fallback?.target?.upstreamModel, "backup-upstream");
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test("Gateway fallback explanation distinguishes recorded choices from absent attempts", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => jsonResponse({
+    request_id: "request_explain_v3",
+    ...historyEnvelopeScope(),
+    request: v3DetailDocument(),
+    failure_code: null,
+    failure_summary: "",
+    audit_ref: "audit_explain_v3",
+  });
+  try {
+    const detail = await readGatewayRequestHistoryDetail(live, "request_gateway_v3");
+    const [primary, backup] = detail.providerAttempts;
+    const plan = detail.attemptPlan;
+    assert.ok(plan && primary.failure);
+    const primaryOnly = { ...detail, fallbackUsed: false, attemptCount: 1, terminalAttemptId: primary.attemptId, providerAttempts: [primary] };
+    const reason = (overrides: Partial<typeof detail>) => explainGatewayFallback({ ...primaryOnly, ...overrides })?.reason;
+
+    assert.equal(reason({ attemptPlan: { ...plan, executionMode: "single_attempt", fallbackAllowed: false, maxAttempts: 1, targets: plan.targets.slice(0, 1) } }), "noBackup");
+    assert.equal(reason({ attemptPlan: { ...plan, fallbackMode: "disabled", fallbackAllowed: false, maxAttempts: 1 } }), "fallbackDisabled");
+    assert.equal(reason({ status: "started", terminalAttemptId: "", attemptPhase: "not_started", providerAttempts: [] }), "noBackupAttemptYet");
+    assert.equal(reason({ status: "started", terminalAttemptId: "", attemptPhase: "fallback_pending" }), "backupPending");
+    assert.equal(reason({ status: "succeeded", providerAttempts: [{ ...primary, status: "succeeded", failure: null }] }), "primarySucceeded");
+    assert.equal(reason({ status: "failed", providerAttempts: [{ ...primary, status: "quota_rejected", failure: null }] }), "primaryQuotaRejected");
+    assert.equal(reason({ status: "failed", providerAttempts: [{ ...primary, failure: { ...primary.failure, fallbackDisposition: "ineligible" } }] }), "primaryFailureIneligible");
+    assert.equal(reason({ status: "failed" }), "reasonNotRecorded");
+
+    assert.equal(reason({ status: "failed", providerAttempts: [primary, { ...backup, status: "quota_rejected" }] }), "backupQuotaRejected");
+    const noDispatch = {
+      ...backup, status: "failed" as const, quotaAdmissionId: "",
+      costEstimate: { ...backup.costEstimate, availability: "not_applicable" as const, reason: "provider_not_attempted" },
+    };
+    assert.equal(reason({ status: "canceled", providerAttempts: [primary, noDispatch] }), "backupCanceledBeforeDispatch");
+    assert.equal(reason({ status: "failed", providerAttempts: [primary, { ...backup, status: "outcome_unknown" }] }), "backupResultUnknown");
+    assert.equal(reason({ providerAttempts: [{ ...primary, failure: null }, backup] }), "backupAttemptRecorded");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Gateway attempt cost displays unavailable when no estimate exists and keeps an estimated zero", () => {
+  const summary = {
+    schemaVersion: "gateway_request_attempt_cost_summary.v1",
+    knownCostMicros: 0,
+    coverage: "none",
+    estimatedAttemptCount: 0,
+    unknownAttemptCount: 1,
+  } as const;
+  assert.equal(knownGatewayAttemptCost(null), null);
+  assert.equal(knownGatewayAttemptCost(summary), null);
+  assert.equal(knownGatewayAttemptCost({ ...summary, coverage: "complete", estimatedAttemptCount: 1, unknownAttemptCount: 0 }), 0);
 });
 
 test("Gateway request history derives omitted v3 terminal projection from the terminal attempt", async () => {
@@ -227,6 +286,26 @@ test("Gateway request history derives omitted v3 terminal projection from the te
     const mapped = await readGatewayRequestHistoryDetail(live, "request_gateway_v3");
     assert.equal(mapped.terminalProvider, "mock-backup");
     assert.equal(mapped.terminalProfile, "backup-dev");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Gateway request history rejects a different request in the same scope", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => jsonResponse({
+    request_id: "history_response",
+    ...historyEnvelopeScope(),
+    request: v3DetailDocument(),
+    failure_code: null,
+    failure_summary: "",
+    audit_ref: "audit_history_response",
+  });
+  try {
+    await assert.rejects(
+      readGatewayRequestHistoryDetail(live, "request_other"),
+      error => error instanceof GatewayRequestHistoryError && error.code === "gateway_request_response_invalid",
+    );
   } finally {
     globalThis.fetch = originalFetch;
   }

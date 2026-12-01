@@ -59,11 +59,11 @@ Go 平台负责任务状态、授权与预算，固定 Go 单 Agent 使用已验
 
 本方向属于已有 User Workspace 与 Workflow / Agent Runtime 产品面，不新增一级产品面。它不要求先实现跨版本回归审查、团队共享部署、生产密钥或真实 OIDC，也不解锁通用自治、任意工具、业务写回、自动合并 / 推送 / 发布。详细阶段判据只在[实施子专题](features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md)维护。
 
-### 未来能力：路由决策解释与尝试轨迹（2026-10-31）
+### 路由决策解释与尝试轨迹
 
 项目所有者已要求将 Magpie 路由界面的借鉴方向纳入未来规划，专题为[Gateway 路由决策解释与尝试轨迹](features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md)。在既有 Gateway / Request History 与开发运行详情中展示调用链、冻结配置、实际尝试、确定性原因及已知 / 未知用量，不增加一级产品面或第二套路由负责模块。
 
-排期随受控开发阶段 1 的运行详情统筹，首版仅消费公开交付合同必需且可信的运行信息。完整单请求调用链解释与历史轨迹回放后置。价格 / 厂商余额 / 速度 / 意图选模各自作为后置策略候选，有真实来源与任务基线后再确认。回放不触发模型或工具，开发尝试内的模型 / 价格 / 工具策略继续冻结；应用运行观测的 `no_entry` 不因此改变。
+2026-12-01 首批在现有 Gateway 请求详情交付单次解释，消费已冻结的备用目标、尝试与成本摘要。完整历史轨迹回放和开发运行详情扩展按需求确认。价格 / 厂商余额 / 速度 / 意图选模分别在真实来源与任务基线齐备后评估。历史浏览只读取已有记录，应用运行观测保持 `no_entry`。[首批范围](features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md#2026-12-01-首批单次请求解释)
 
 ### 第二阶段：真实任务与模型效果
 
@@ -92,7 +92,7 @@ Go 平台负责任务状态、授权与预算，固定 Go 单 Agent 使用已验
 
 | 方向 | 排入开发的依据 |
 | --- | --- |
-| [Gateway 路由决策解释与尝试轨迹](features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md) | 首版仅复用必需可信信息；完整解释 / 回放在单 Agent 技术交付后按需要确认，动态策略优化仍后置 |
+| [Gateway 路由决策解释与尝试轨迹](features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md) | 单次请求解释已交付，历史回放与开发运行详情扩展按实际需要确认，动态策略优化仍后置 |
 | [应用跨版本回归审查](features/user-workspace/application-cross-version-regression-review-dev-test-v1.md) | 持续版本迭代中存在重复逐对查找和证据整理负担，样本一致性与人工审查依据明确；获选后先 Workflow 后 Prompt |
 | 图片生成后端与产物交付 | 具体图片任务、后端、运行资源和数据边界明确；现有 adapter 不自动产生续批 |
 | 账户恢复与 MFA | 共享访问风险、可信身份核验及恢复渠道明确 |
