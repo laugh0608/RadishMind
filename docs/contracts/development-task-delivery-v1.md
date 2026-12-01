@@ -1,8 +1,8 @@
 # 单 Agent 开发任务：公开交付合同 v1
 
-更新时间：2026-12-01（正式会话接入交付审阅）
+更新时间：2026-12-01（工作台固定响应技术验收）
 
-状态：阶段 1 已落地公开交付 schema、本地身份目录 v3 的 `workspace_developer` 角色和全部 16 个正式会话路由。尝试事件、临时候选预览与显式保存已在隔离 SQLite 和固定响应测试中验证。正式 Web 已接入并通过合成 API 浏览器验证，工作台真实 SDK / Docker 联调待验收。
+状态：阶段 1 已落地公开交付 schema、本地身份目录 v3 的 `workspace_developer` 角色和全部 16 个正式会话路由。尝试事件、临时候选预览与显式保存已在隔离 SQLite 和固定响应测试中验证。正式 Web 已通过冻结 SDK / Docker 固定响应验收，覆盖候选测试、取消、保存、导出及冷重启精确重读。[验收记录](../devlogs/2026-W49.md#2026-12-01-正式工作台固定响应与隔离运行验收)
 
 所属功能：[实施与评测](../features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md)、[运行状态与证据](../features/workflow/controlled-software-development-team/team-runtime-state-and-artifacts-v1.md)、[协作界面](../features/workflow/controlled-software-development-team/collaboration-workspace-ui-v1.md)。本页维护新增公开任务合同；底层委托、工具、事件与产物字段继续由[尝试控制](development-attempt-control-v1.md)和[开发产物](development-artifact-v1.md)负责。
 

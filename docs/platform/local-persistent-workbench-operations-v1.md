@@ -1,6 +1,6 @@
 # 本机持久工作台运行指南 v1
 
-更新时间：2026-11-25
+更新时间：2026-12-01
 
 状态：命令、配置、Web 接线和运维实现已完成；2026-10-31 宿主机 Chrome 的首次使用、Prompt / Workflow、显式保存、冷重启与新目录恢复已完成固定响应验收，证据见 [W44 周志](../devlogs/2026-W44.md#2026-10-31-宿主机工作台验收与修复)。另行授权的 `linux/arm64` Docker 构建 / 运行、挂载限制、重启及容器与宿主机备份迁移也已通过技术验收，见 [Docker 验收记录](../devlogs/2026-W44.md#2026-10-31-docker-工作台交付验收)。`linux/amd64`、Windows PowerShell 和独立用户试用尚未验收；真实模型窗口继续暂停。
 
@@ -85,7 +85,7 @@ cp deploy/workbench-native.example.json var/workbench/platform.json
 - 将仓库的 [workbench_launcher.py](../../services/runtime/development_sdk/workbench_launcher.py) 作为可执行文件提供，将冻结的 [worker.py](../../services/runtime/development_sdk/worker.py) 只读提供在 `/opt/sdk-worker/worker.py`。启动器和 Docker CLI 所在路径由控制器 root 持有。SDK 以 UID/GID 65532 运行。
 - 私有数据目录归 root 所有，权限为 `0700`，宿主和控制器使用同一绝对路径绑定。配置和凭据只允许控制器读取。输入目录包含冻结的 `code-runner`、`list-filter-plan.json` 与三文件 `list-filter/`。控制器的 Docker CLI 使用 `DOCKER_HOST=unix:///control/docker.sock`；代码镜像须已在该实例内。启动器逐项检查身份、挂载及 SDK 对私有目录和套接字的访问限制。
 - 准备确认和首次启动会重新检查环境。配置缺失或校验失败时，任务详情返回 `execution_disabled`。恢复备份的工作台须重新指定本机执行配置。已有数据库按下节流程显式升级。
-- 本批使用隔离 HTTP、私有通道和受控工具替身验收。真实控制器的执行与浏览器验收另行安排。权限、接口与返回字段见[公开交付合同](../contracts/development-task-delivery-v1.md)。
+- 固定响应档已在 `linux/arm64` 的 Docker 管理私有卷与冻结控制器中完成 Chrome 验收。测试只监听容器回环，通过受控转发操作页面。权限、接口与返回字段见[公开交付合同](../contracts/development-task-delivery-v1.md)，运行证据见[周志](../devlogs/2026-W49.md#2026-12-01-正式工作台固定响应与隔离运行验收)。
 
 ## 冷备份、升级和恢复
 

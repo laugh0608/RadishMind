@@ -157,12 +157,12 @@
   <!-- 节点只登记一次归属和直接上游。sources 中的路径相对仓库根目录。 -->
   <script type="application/json" id="map-data">
 {
-  "focus": "single",
+  "focus": "value",
   "nodes": [
     {
       "id": "mind", "parent": null, "title": "RadishMind",
       "status": "部分交付", "stage": "内部开发者预览",
-      "note": "平台连接应用创建、受控运行、结果审查和回归验证。当前从本机工作台推进正式 Web 单 Agent 交付，下一步补齐交付审阅接口。",
+      "note": "平台连接应用创建、受控运行、结果审查和回归验证。正式工作台的固定 Go 单 Agent 技术交付已验收，下一步等待真实任务价值复核窗口。",
       "sources": [
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
         ["docs/radishmind-capability-matrix.md","RadishMind 能力矩阵"]
@@ -670,8 +670,8 @@
     },
     {
       "id": "devteam", "parent": "runtime", "title": "受控软件开发团队",
-      "status": "推进中", "stage": "阶段 1 · 固定 Go 单 Agent",
-      "note": "阶段 0 已选定冻结执行层。当前交付单任务的一次编码尝试，完整团队待单 Agent 价值复核后决定。",
+      "status": "推进中", "stage": "等待真实单 Agent 价值复核",
+      "note": "阶段 1 已交付固定 Go 单任务的一次编码尝试，固定团队的投入取决于真实单 Agent 价值复核。",
       "sources": [
         ["docs/features/workflow/controlled-software-development-team-v1.md","多 Agent 协同与受控软件开发团队 v1"],
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
@@ -689,8 +689,8 @@
     },
     {
       "id": "single", "parent": "devteam", "title": "阶段 1 · 单 Agent 交付",
-      "status": "推进中", "stage": "16 个公开路由与正式 Web 已接入",
-      "note": "正式会话已接入完整公开合同，正式 Web 已用合成 API 验证交付流程。下一步验收工作台真实冻结 SDK、代码容器回收和重启重读。",
+      "status": "阶段已验", "stage": "正式工作台 · 固定响应技术出口",
+      "note": "冻结 SDK 与实际代码容器已在正式 Web 验收，包含正常交付、运行中取消、资源回收和重启重读。",
       "sources": [
         ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"],
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
@@ -709,8 +709,8 @@
     },
     {
       "id": "sandbox", "parent": "single", "title": "一次性工作进程与代码容器",
-      "status": "部分交付", "stage": "探针已验，工作台实机待联调",
-      "note": "长任务独立于短请求池。SDK 以授权工具操作固定三文件 Go 副本；工作台实际 Docker 回收与冻结 SDK 联调仍待验收。",
+      "status": "阶段已验", "stage": "ARM64 固定三文件 Go",
+      "note": "SDK 以授权工具操作固定三文件 Go 副本。已确认受保护测试运行中取消后，SDK 进程和代码容器完成核对，宿主无须补清理。",
       "sources": [
         ["docs/features/workflow/controlled-software-development-team/isolated-code-execution-and-delivery-v1.md","受控开发团队：隔离代码执行与候选交付 v1"],
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
@@ -759,8 +759,8 @@
     },
     {
       "id": "devui", "parent": "single", "title": "正式 Web 交付审阅",
-      "status": "阶段已验", "stage": "正式 Web · 合成 API 浏览器验证",
-      "note": "确认、运行、取消、候选审阅、显式保存与历史重读已接入。刷新、断线、撤权和回执恢复已用合成 API 验证，真实隔离联调待验。",
+      "status": "阶段已验", "stage": "正式 Web · 冻结控制器浏览器验证",
+      "note": "Chrome 已通过固定响应正常交付、取消、显式保存、导出及冷重启。断线、撤权与回执恢复已有合成 API 证据。",
       "sources": [
         ["docs/features/workflow/controlled-software-development-team/collaboration-workspace-ui-v1.md","受控开发团队：协作工作区与群聊交互 v1"],
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
@@ -769,7 +769,7 @@
     },
     {
       "id": "value", "parent": "devteam", "title": "真实单 Agent 价值复核",
-      "status": "待验证", "stage": "阶段 1 技术出口后",
+      "status": "待验证", "stage": "等待获准模型与费用窗口",
       "note": "在获准的有限任务与费用窗口内记录质量、干预、失败和成本，再决定是否投入固定团队。",
       "sources": [
         ["docs/features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md","受控开发团队：实施顺序与效果验证 v1"],
