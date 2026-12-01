@@ -99,8 +99,13 @@ func (d developmentTaskRequest) taskDetail(m *control.TaskMetadata, taskID strin
 			disable(&start, "preparation_expired")
 		}
 	}
-	if cancel.Allowed && snapshot.Task.AttemptID != "" {
-		v, err := m.AttemptView(ctx, d.host.scope, taskID, snapshot.Task.AttemptID)
+	attempt := snapshot.Task.AttemptID
+	if attempt == "" {
+		disable(&preview, "artifact_unavailable")
+		disable(&save, "artifact_unavailable")
+	}
+	if cancel.Allowed && attempt != "" {
+		v, err := m.AttemptView(ctx, d.host.scope, taskID, attempt)
 		if err != nil {
 			return developmentTaskDetail{}, err
 		}
@@ -108,8 +113,18 @@ func (d developmentTaskRequest) taskDetail(m *control.TaskMetadata, taskID strin
 			disable(&cancel, "attempt_not_active")
 		}
 	}
-	disable(&preview, "artifact_unavailable")
-	disable(&save, "artifact_unavailable")
+	if preview.Allowed || save.Allowed {
+		if _, err := d.readArtifactPreview(m, taskID, attempt); err == control.ErrConflict {
+			disable(&preview, "resource_termination_unconfirmed")
+			disable(&save, "resource_termination_unconfirmed")
+		} else if err != nil {
+			disable(&preview, "artifact_unavailable")
+			disable(&save, "artifact_unavailable")
+		}
+	}
+	if snapshot.ReceiptCount >= 64 {
+		disable(&save, "capacity_exceeded")
+	}
 	return developmentTaskDetail{snapshot, map[string]taskEligibility{"revise_plan": revision, "prepare": prepare, "start": start, "cancel": cancel, "preview_artifact": preview, "save_artifact": save}}, nil
 }
 
@@ -184,28 +199,28 @@ func (d developmentTaskRequest) receipt() (any, error) {
 	return m.ReadReceipt(d.request.Context(), d.host.scope, d.request.PathValue("request_id"))
 }
 
-func (d developmentTaskRequest) artifactService() (*artifact.Service, artifact.Scope, error) {
+func (d developmentTaskRequest) artifactService(source artifact.SourceReader) (*artifact.Service, artifact.Scope, error) {
 	s := d.host.scope
 	scope := artifact.Scope{TenantRef: s.TenantRef, WorkspaceID: s.WorkspaceID, AccountID: s.AccountID, ApplicationID: s.ApplicationID}
-	service, err := d.host.server.ConnectDevelopmentArtifacts(d.request, nil)
+	service, err := d.host.server.ConnectDevelopmentArtifacts(d.request, source)
 	return service, scope, err
 }
 func (d developmentTaskRequest) artifacts() (any, error) {
-	s, scope, err := d.artifactService()
+	s, scope, err := d.artifactService(nil)
 	if err != nil {
 		return nil, err
 	}
 	return s.List(d.request.Context(), scope, d.query.Get("cursor"), d.limit)
 }
 func (d developmentTaskRequest) artifact() (any, error) {
-	s, scope, err := d.artifactService()
+	s, scope, err := d.artifactService(nil)
 	if err != nil {
 		return nil, err
 	}
 	return s.Read(d.request.Context(), scope, d.request.PathValue("artifact_id"))
 }
 func (d developmentTaskRequest) export() (any, error) {
-	s, scope, err := d.artifactService()
+	s, scope, err := d.artifactService(nil)
 	if err != nil {
 		return nil, err
 	}

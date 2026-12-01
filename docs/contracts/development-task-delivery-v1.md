@@ -1,8 +1,8 @@
 # 单 Agent 开发任务：公开交付合同 v1
 
-更新时间：2026-11-25（正式会话接入固定响应任务执行）
+更新时间：2026-12-01（正式会话接入交付审阅）
 
-状态：阶段 1 已落地公开交付 schema 和本地身份目录 v3 的 `workspace_developer` 角色。Go 任务协调器已在隔离 SQLite 验证计划修订、确认、一次尝试、取消和显式保存。本地 Web 会话可调用任务元数据、请求回执与已保存开发包接口。具备冻结执行环境的工作台可从正式会话准备确认、启动和取消任务，并读取尝试详情。事件、临时交付审阅和 Web 页面待接续。
+状态：阶段 1 已落地公开交付 schema、本地身份目录 v3 的 `workspace_developer` 角色和全部 16 个正式会话路由。尝试事件、临时候选预览与显式保存已在隔离 SQLite 和固定响应测试中验证。正式 Web 页面与工作台真实 SDK / Docker 联调待接续。
 
 所属功能：[实施与评测](../features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md)、[运行状态与证据](../features/workflow/controlled-software-development-team/team-runtime-state-and-artifacts-v1.md)、[协作界面](../features/workflow/controlled-software-development-team/collaboration-workspace-ui-v1.md)。本页维护新增公开任务合同；底层委托、工具、事件与产物字段继续由[尝试控制](development-attempt-control-v1.md)和[开发产物](development-artifact-v1.md)负责。
 
@@ -55,7 +55,7 @@
 
 ## 公开 HTTP 面
 
-基路径记为 `A = /v1/user-workspace/applications/{application_id}`，工作区选择沿既有 `workspace_id` 参数；每个对象仍重查完整作用域。下表列出完整合同。已接入十三个路由，包括准备确认、启动、尝试详情和取消。事件分页、临时产物预览和显式保存仍待接入。
+基路径记为 `A = /v1/user-workspace/applications/{application_id}`，工作区选择沿既有 `workspace_id` 参数；每个对象仍重查完整作用域。下表列出已接入的完整合同。
 
 | 方法与相对路径 | 输入及返回 | 行为 |
 | --- | --- | --- |
@@ -70,13 +70,15 @@
 | `GET A/development-tasks/{task_id}/attempts/{attempt_id}/events` | `after_sequence / limit` → 有序允许事件、`next_sequence / has_more / record_version` | 复用最多 50 项 / 总计 200 项的既有事件合同 |
 | `POST A/development-tasks/{task_id}/attempts/{attempt_id}/cancel` | `request_id / expected_version` → `202` 取消意图与当前状态 | 不把受理写成已停止；终态重复操作返回原状态 |
 | `GET A/development-tasks/{task_id}/attempts/{attempt_id}/artifact-preview` | 可信包、实际摘要、证据状态、原到期时间 | 仅资源结束确认后；浏览器不能上传包 |
-| `POST A/development-tasks/{task_id}/attempts/{attempt_id}/artifacts` | `request_id / expected_digest` → 已保存记录 | 调用既有保存服务并重新核对可信来源 |
+| `POST A/development-tasks/{task_id}/attempts/{attempt_id}/artifacts` | `request_id / expected_digest` → `200` 已保存记录 | 首次保存重新核对可信来源，同请求重提返回原记录 |
 | `GET A/development-artifacts` | `cursor / limit` → 自己的已保存包摘要 | 精确应用内列表，分页规则同任务；不合并旧结果正文 |
 | `GET A/development-artifacts/{artifact_id}` | 已保存记录及包 | 精确读取、重算校验，不依赖临时目录 |
 | `GET A/development-artifacts/{artifact_id}/export` | `request_id` → 单份 JSON 导出 | 既有独立导出权限；无公开链接、ZIP 或服务端导出历史 |
 | `GET A/development-requests/{request_id}` | 操作类型、请求摘要、任务 / 尝试 / 保存记录引用 | 按当前作用域、所有权及回执资源的读取权限只读查询 |
 
 列表游标是服务端编码的作用域、筛选和最后排序键，输入必须有界、严格校验；游标不能授予权限。首版只提供按创建顺序的有界历史，不增加跨账户搜索或多存储库汇总。事件采用短轮询，同一页面只允许一个在途请求；可见且活动时两秒一次，隐藏或失权即停，断线只重读同一游标。无 SSE、WebSocket 或浏览器直连内部监听器。
+
+事件分页默认 `after_sequence=0` 与 `limit=20`。当前末尾游标返回空事件数组，游标保持原值。超出末尾的游标返回 `400`，已持久化事件断档返回 `503`。
 
 ## JSON、摘要与错误
 
@@ -158,6 +160,8 @@
 可信宿主可通过 `Options.DevelopmentTaskDockerPath` 提供绝对 Docker CLI 路径，代码账册位于数据目录下的 `development-tasks/<attempt_id>/`。恢复先比对原任务、执行实例、冻结镜像、执行器和 Docker 实例身份，再核对容器名、精确 ID、镜像和标签；匹配后才按 ID 回收并复查。缺少执行环境时保留执行槽，历史仍可读。旧版尝试缺少逐项账册时保留未知。
 
 正式会话的准备接口返回 200 和已持久化的确认预览。启动接口返回 202，正文仅含 `task_id` 和 `attempt_id`。取消按尝试版本提交，返回 202、取消记录与当前投影。尝试详情和取消结果均在同一 SQLite 读事务内取得原控制状态、逐项资源及活动工具。`0003_development_task_tool_activity` 随派发事务记录工具序号、名称、派发前候选摘要和起始时间。
+
+事件页从同一持久读事务取得原尝试事件和记录版本。预览和首次保存都从原工作台进程持有的沙箱读取可信快照，并核对终止证据、完整委托和尝试阶段。临时来源缺失返回 `503`，原保留期届满返回 `410`。重启后未保存的快照不可用，原保存记录及其请求回执仍可精确重读。
 
 工作台显式配置 `workbench.development_tasks` 后建立专用回环通道。首次准备、首次启动和交接分别复核冻结输入、启动器、SDK 隔离及 Docker 实例。固定响应根据受信工具观测依次读取、修改、验证并结束，使用固定测试用量和价格。原会话、工作区权限、应用所有权和活动状态贯穿执行。缺少合格环境时详情显示 `execution_disabled`；读取和取消仍按各自权限处理，同内容重提仍可找回原回执。详见[工作台执行配置](../platform/local-persistent-workbench-operations-v1.md#单-agent-固定响应执行配置)。
 

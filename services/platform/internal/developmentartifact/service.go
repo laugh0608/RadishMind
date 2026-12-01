@@ -4,12 +4,11 @@ import (
 	"context"
 	"crypto/rand"
 	"database/sql"
-
 	"encoding/hex"
 	"encoding/json"
-	control "radishmind.local/services/platform/internal/developmentcontrol"
 	"time"
 
+	control "radishmind.local/services/platform/internal/developmentcontrol"
 	probe "radishmind.local/services/platform/internal/developmentprobe"
 )
 
@@ -37,10 +36,16 @@ func (s *Service) authorize(ctx context.Context, scope Scope, permission string)
 	return s.authority.Authorize(ctx, scope, permission)
 }
 func (s *Service) preview(ctx context.Context, scope Scope, attempt string) (Bundle, error) {
-	if !idPattern.MatchString(attempt) || s.source == nil {
+	if !idPattern.MatchString(attempt) {
 		return Bundle{}, ErrInvalid
 	}
+	if s.source == nil {
+		return Bundle{}, ErrUnavailable
+	}
 	in, err := s.source.Snapshot(ctx, scope, attempt)
+	if err == ErrExpired {
+		return Bundle{}, ErrExpired
+	}
 	if err != nil {
 		return Bundle{}, ErrUnavailable
 	}
@@ -98,11 +103,19 @@ func (s *Service) newSaveRecord(ctx context.Context, scope Scope, attempt, reque
 	if err = s.authorize(ctx, scope, PermissionSave); err != nil {
 		return Record{}, err
 	}
+	savedAt := s.now().UTC()
+	expiresAt, err := time.Parse(time.RFC3339Nano, b.ExpiresAt)
+	if err != nil {
+		return Record{}, ErrCorrupt
+	}
+	if !savedAt.Before(expiresAt) {
+		return Record{}, ErrExpired
+	}
 	var nonce [16]byte
 	if _, err = rand.Read(nonce[:]); err != nil {
 		return Record{}, ErrUnavailable
 	}
-	r := Record{SchemaVersion: "development_artifact_record.v1", ArtifactID: "devart_" + hex.EncodeToString(nonce[:]), RequestID: request, SavedAt: s.now().UTC().Format(time.RFC3339Nano), Bundle: b}
+	r := Record{SchemaVersion: "development_artifact_record.v1", ArtifactID: "devart_" + hex.EncodeToString(nonce[:]), RequestID: request, SavedAt: savedAt.Format(time.RFC3339Nano), Bundle: b}
 	return r, nil
 }
 

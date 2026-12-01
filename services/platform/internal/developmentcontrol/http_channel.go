@@ -181,13 +181,12 @@ func (r *Runtime) handleEvents(w http.ResponseWriter, req *http.Request) {
 			return
 		}
 	}
-	events := record.Control.Events()
-	if after < 0 || after > len(events) || limit < 1 || limit > 50 {
-		channelError(w, ErrContext)
+	page, err := pageAttemptEvents(record, after, limit)
+	if err != nil {
+		channelError(w, err)
 		return
 	}
-	end := min(after+limit, len(events))
-	writeChannelJSON(w, 200, map[string]any{"events": events[after:end], "next_sequence": end, "has_more": end < len(events), "record_version": record.Version})
+	writeChannelJSON(w, 200, page)
 }
 func writeChannelJSON(w http.ResponseWriter, status int, value any) {
 	data, err := json.Marshal(value)

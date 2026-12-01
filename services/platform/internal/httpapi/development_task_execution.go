@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"slices"
+	"strconv"
 	"time"
 
 	control "radishmind.local/services/platform/internal/developmentcontrol"
+	"radishmind.local/services/platform/internal/developmentsandbox"
 	"radishmind.local/services/platform/internal/workspacepolicy"
 )
 
@@ -159,6 +161,21 @@ func (d developmentTaskRequest) attempt() (any, error) {
 	}
 	return m.AttemptView(d.request.Context(), d.host.scope, d.request.PathValue("task_id"), d.request.PathValue("attempt_id"))
 }
+func (d developmentTaskRequest) events() (any, error) {
+	after := 0
+	if value := d.query.Get("after_sequence"); value != "" {
+		n, err := strconv.Atoi(value)
+		if err != nil || n < 0 || n > 200 || strconv.Itoa(n) != value {
+			return nil, control.ErrTaskInvalid
+		}
+		after = n
+	}
+	m, err := d.metadata()
+	if err != nil {
+		return nil, err
+	}
+	return m.AttemptEvents(d.request.Context(), d.host.scope, d.request.PathValue("task_id"), d.request.PathValue("attempt_id"), after, d.limit)
+}
 func (d developmentTaskRequest) cancel() (any, error) {
 	var in struct {
 		Request string `json:"request_id"`
@@ -194,6 +211,8 @@ func (s *Server) enableWorkbenchTaskChannel(env *workbenchTaskEnvironment) error
 		return err
 	}
 	env.workers.ChannelURL = address
+	env.workers.Delivery = developmentsandbox.NewTaskDelivery(r)
+	s.taskArtifactSource = env.workers.Delivery
 	s.taskEnvironment = env
 	s.developmentTaskHTTP = server
 	watched := make(chan struct{})

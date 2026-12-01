@@ -75,8 +75,12 @@ func registerDevelopmentTaskRoutes(mux *http.ServeMux, s *Server) {
 	const taskPath = "development-tasks/{task_id}"
 	register("POST", taskPath+"/preparations", 200, metadataLimit, developmentTaskRequest.prepare)
 	register("POST", taskPath+"/attempts", 202, metadataLimit, developmentTaskRequest.start)
-	register("GET", taskPath+"/attempts/{attempt_id}", 200, metadataLimit, developmentTaskRequest.attempt)
-	register("POST", taskPath+"/attempts/{attempt_id}/cancel", 202, metadataLimit, developmentTaskRequest.cancel)
+	const attemptPath = taskPath + "/attempts/{attempt_id}"
+	register("GET", attemptPath, 200, metadataLimit, developmentTaskRequest.attempt)
+	register("GET", attemptPath+"/events", 200, 256<<10, developmentTaskRequest.events, "after_sequence", "limit")
+	register("POST", attemptPath+"/cancel", 202, metadataLimit, developmentTaskRequest.cancel)
+	register("GET", attemptPath+"/artifact-preview", 200, 2<<20, developmentTaskRequest.previewArtifact)
+	register("POST", attemptPath+"/artifacts", 200, 2<<20, developmentTaskRequest.saveArtifact)
 	register("GET", "development-requests/{request_id}", 200, metadataLimit, developmentTaskRequest.receipt)
 	register("GET", "development-artifacts", 200, metadataLimit, developmentTaskRequest.artifacts, "cursor", "limit")
 	register("GET", "development-artifacts/{artifact_id}", 200, 2<<20, developmentTaskRequest.artifact)
@@ -230,6 +234,14 @@ func writeDevelopmentTaskFailure(w http.ResponseWriter, trace requestTrace, err 
 		status, code = 403, artifact.ErrDenied.Error()
 	case artifact.ErrNotFound:
 		status, code = 404, artifact.ErrNotFound.Error()
+	case artifact.ErrConflict:
+		status, code = 409, err.Error()
+	case artifact.ErrExpired:
+		status, code = 410, err.Error()
+	case artifact.ErrSensitive:
+		status, code = 400, err.Error()
+	case artifact.ErrQuota:
+		status, code = 429, err.Error()
 	case artifact.ErrCorrupt, artifact.ErrUnavailable:
 		code = err.Error()
 	}

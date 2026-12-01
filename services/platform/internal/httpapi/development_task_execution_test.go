@@ -3,6 +3,7 @@
 package httpapi
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	artifact "radishmind.local/services/platform/internal/developmentartifact"
 	control "radishmind.local/services/platform/internal/developmentcontrol"
 	"radishmind.local/services/platform/internal/developmentsandbox"
 )
@@ -173,6 +175,12 @@ func TestDevelopmentTaskHTTPExecution(t *testing.T) {
 			if v.Tool.State != "active" || v.Tool.Sequence != 3 || v.Tool.Name != "run_tests" || v.Tool.Candidate == fixedTaskBaseline || v.Tool.Candidate == "" || v.Tool.Started <= 0 {
 				t.Fatal(v)
 			}
+			f.call("GET", attempt+"/artifact-preview", "", 409)
+			f.call("POST", attempt+"/artifacts", fmt.Sprintf(`{"request_id":"save_before_termination","expected_digest":%q}`, fixedTaskBaseline), 409)
+			during := taskWebJSON[developmentTaskDetail](t, f.call("GET", path, "", 200))
+			if during.Eligibility["preview_artifact"].Reason != "resource_termination_unconfirmed" || during.Eligibility["save_artifact"].Allowed {
+				t.Fatal(during.Eligibility)
+			}
 			env.available.Store(false)
 			f.call("POST", path+"/attempts", startBody, 202)
 			if cancel {
@@ -202,20 +210,62 @@ func TestDevelopmentTaskHTTPExecution(t *testing.T) {
 			if !cancel && (v.Phase != "completed" || v.Budget.ModelReservations != 4 || v.Budget.ToolReservations != 3) || cancel && (v.Phase != "outcome_unknown" || v.Budget.Unresolved != 1) || env.launches.Load() != 1 || v.Tool.State != "idle" {
 				t.Fatal(v, env.launches.Load())
 			}
+			events := attempt + "/events"
+			page := checkTaskEventPages(t, f, events)
+			var saved artifact.Record
+			var saveBody string
+			if !cancel {
+				saved, saveBody = checkTaskReviewHTTP(t, f, path, attempt, ref["attempt_id"])
+			}
 			f.s.Close()
 			f.open()
 			f.call("POST", path+"/attempts", startBody, 202)
 			f.call("POST", path+"/preparations", prepBody, 200)
 			f.call("GET", attempt, "", 200)
+			if replayed := f.call("GET", events+"?limit=2", "", 200); !bytes.Equal(replayed, page) {
+				t.Fatal("reopening changed the committed event page", string(replayed))
+			}
+			f.call("GET", attempt+"/artifact-preview", "", 503)
+			if !cancel {
+				read := f.call("GET", "development-artifacts/"+saved.ArtifactID, "", 200)
+				replayed := f.call("POST", attempt+"/artifacts", saveBody, 200)
+				if !bytes.Equal(read, replayed) || taskWebJSON[artifact.Record](t, read).Bundle.Digest != saved.Bundle.Digest {
+					t.Fatal("save replay failed to return the original package")
+				}
+			}
 			old := f.app
 			f.app = f.createApp()
 			f.call("GET", attempt, "", 404)
+			f.call("GET", events, "", 404)
+			f.call("GET", attempt+"/artifact-preview", "", 404)
+			if !cancel {
+				f.call("POST", attempt+"/artifacts", saveBody, 404)
+			}
 			f.app = old
+			if !cancel {
+				db := f.s.localPersistenceRuntime.DB()
+				if _, err := db.Exec("DROP TRIGGER development_events_no_delete"); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := db.Exec("DELETE FROM development_events WHERE attempt_id=? AND sequence=2", ref["attempt_id"]); err != nil {
+					t.Fatal(err)
+				}
+				f.call("GET", events+"?after_sequence=3", "", 503)
+			}
 			_, err = f.s.localIdentityAdministrationService.RevokeWorkspaceRole(t.Context(), f.actor, LocalIdentityRevokeWorkspaceRoleInput{TenantRef: f.actor.TenantRef, WorkspaceID: f.actor.WorkspaceID, AssignmentID: grant.AssignmentID, ExpectedVersion: grant.RecordVersion, Confirmed: true, AuditRef: "audit:execution-revoked"})
 			if err != nil {
 				t.Fatal(err)
 			}
 			f.call("POST", path+"/attempts", startBody, 403)
+			f.call("GET", events+"?after_sequence=2", "", 403)
+			f.call("GET", attempt+"/artifact-preview", "", 403)
+			if !cancel {
+				f.call("POST", attempt+"/artifacts", saveBody, 403)
+				f.call("GET", "development-requests/save_review", "", 404)
+			}
+			if env.launches.Load() != 1 {
+				t.Fatal("review or recovery launched another worker", env.launches.Load())
+			}
 		})
 	}
 }

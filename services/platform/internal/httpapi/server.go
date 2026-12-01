@@ -15,6 +15,7 @@ import (
 
 	"radishmind.local/services/platform/internal/bridge"
 	"radishmind.local/services/platform/internal/config"
+	"radishmind.local/services/platform/internal/developmentartifact"
 	"radishmind.local/services/platform/internal/developmentcontrol"
 	"radishmind.local/services/platform/internal/sqlitedev"
 	"radishmind.local/services/platform/internal/workbench"
@@ -48,6 +49,7 @@ type Server struct {
 	developmentTaskWatchDone      <-chan struct{}
 	developmentTaskRuntime        *developmentcontrol.Runtime
 	taskEnvironment               taskExecutionEnvironment
+	taskArtifactSource            developmentartifact.SourceReader
 	workbenchLock                 *workbench.Lock
 	closeWorkbenchAssets          func() error
 	httpServer                    *http.Server

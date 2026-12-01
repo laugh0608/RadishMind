@@ -1,6 +1,6 @@
 # RadishMind 跨项目集成契约
 
-更新时间：2026-11-25
+更新时间：2026-12-01
 
 ## 文档目的
 
@@ -141,7 +141,7 @@
 
 ## 受控开发的任务合同与内部通道
 
-阶段 1 的工作台 API 使用本地会话、工作区及应用所有者资格。公开 schema 规定任务计划、准备确认、尝试、事件页、开发包与请求回执。已接入任务管理、固定响应执行及已保存包的读取与导出。事件分页、临时候选预览和显式保存的 HTTP 接口待接入。[公开交付合同](contracts/development-task-delivery-v1.md#公开-http-面)
+阶段 1 的工作台 API 使用本地会话、工作区及应用所有者资格。公开 schema 规定任务计划、准备确认、尝试、事件页、开发包与请求回执。已接入任务管理、固定响应执行、尝试事件分页、临时候选预览、显式保存及历史包读取与导出。[公开交付合同](contracts/development-task-delivery-v1.md#公开-http-面)
 
 SDK 只通过私有通道使用短期任务凭据。Go 掌管授权、预算、工具派发与终止核对，原生 HTTP 已用固定上游验证，真实提供方资格另验。代码环境的归属与测试证据由沙箱负责，开发包的保存、保留与导出由独立产物模块负责。上层项目接入与团队权限仍按各自范围验收。[尝试控制](contracts/development-attempt-control-v1.md) · [代码沙箱](contracts/development-code-sandbox-v1.md) · [开发产物](contracts/development-artifact-v1.md)
 

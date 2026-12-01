@@ -148,6 +148,16 @@ func TestPreviewChangeExpiryFailureAndCorruption(t *testing.T) {
 	if _, err := s.Save(ctx, scope, "attempt_fixture", "save_expired", b.Digest); err != ErrExpired {
 		t.Fatal(err)
 	}
+	expiry := src.in.SourceCreatedAt.Add(TemporaryLifetime)
+	now := expiry.Add(-time.Nanosecond)
+	s.now = func() time.Time {
+		current := now
+		now = expiry
+		return current
+	}
+	if _, err := s.Save(ctx, scope, "attempt_fixture", "save_expires_during_request", b.Digest); err != ErrExpired {
+		t.Fatal("source expired before the save timestamp was assigned", err)
+	}
 	s.now = func() time.Time { return src.in.SnapshotAt.Add(time.Second) }
 	if _, err := db.DB().Exec(`CREATE TRIGGER fail_artifact AFTER INSERT ON development_artifacts BEGIN SELECT RAISE(ABORT,'synthetic write failure'); END`); err != nil {
 		t.Fatal(err)

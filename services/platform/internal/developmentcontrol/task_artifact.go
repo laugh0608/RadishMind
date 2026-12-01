@@ -11,7 +11,7 @@ type TaskArtifactWriter interface {
 	SaveTaskArtifact(context.Context, *sql.Conn, TaskScope, Scope, string, string, string) (string, error)
 }
 
-func (c *TaskCoordinator) SaveArtifact(ctx context.Context, s TaskScope, task, attempt, request, digest string, writer TaskArtifactWriter) (TaskReceipt, error) {
+func (c *TaskMetadata) SaveArtifact(ctx context.Context, s TaskScope, task, attempt, request, digest string, writer TaskArtifactWriter) (TaskReceipt, error) {
 	if !idPattern.MatchString(attempt) || !digestPattern.MatchString(digest) {
 		return TaskReceipt{}, ErrTaskInvalid
 	}
@@ -43,6 +43,17 @@ func (c *TaskCoordinator) SaveArtifact(ctx context.Context, s TaskScope, task, a
 		r.AttemptID, r.ArtifactID = attempt, id
 		return nil
 	})
+}
+
+func (m *TaskMetadata) ArtifactOrigin(ctx context.Context, s TaskScope, task, attempt string) (Scope, string, error) {
+	record, err := m.readAttempt(ctx, s, task, attempt)
+	if err != nil {
+		return Scope{}, "", err
+	}
+	if !taskResourcesEnded(record) {
+		return Scope{}, "", ErrConflict
+	}
+	return record.Control.Delegation().Scope, record.Control.phase, nil
 }
 
 func taskResourcesEnded(record *Record) bool {

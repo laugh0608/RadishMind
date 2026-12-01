@@ -689,8 +689,8 @@
     },
     {
       "id": "single", "parent": "devteam", "title": "阶段 1 · 单 Agent 交付",
-      "status": "推进中", "stage": "公开 HTTP 已接入 13 个路由",
-      "note": "正式会话已接通计划、确认、启动、详情、取消、回执及已保存包读取。下一步接入事件分页、临时预览和公开保存，再串联 Web。",
+      "status": "推进中", "stage": "公开 HTTP 已接入 16 个路由",
+      "note": "正式会话已接入完整公开合同。事件分页、临时预览和显式保存已在隔离测试验证，下一步串联正式 Web。",
       "sources": [
         ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"],
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
@@ -729,8 +729,8 @@
     },
     {
       "id": "events", "parent": "single", "title": "尝试事件分页",
-      "status": "待接入", "stage": "下一批 · 公开读取",
-      "note": "按当前会话、任务和尝试授权，用 after_sequence 重读有序事件；待验重复游标、断档、撤权与断线读取。",
+      "status": "阶段已验", "stage": "正式会话 · 隔离验证",
+      "note": "按当前会话、任务和尝试授权，用 after_sequence 重读有序事件。已验证重复游标、断档、撤权与重启后重读。",
       "sources": [
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
         ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"]
@@ -739,8 +739,8 @@
     },
     {
       "id": "preview", "parent": "single", "title": "临时候选预览",
-      "status": "待接入", "stage": "下一批 · 公开预览",
-      "note": "可信资源终止后按原尝试读取候选，返回摘要、测试证据和原到期时间；需覆盖缺失或到期快照。",
+      "status": "阶段已验", "stage": "正式会话 · 隔离验证",
+      "note": "可信资源终止后按原尝试读取候选，返回摘要、测试证据和原到期时间。已验证缺失、过期和终止未确认。",
       "sources": [
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
         ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"]
@@ -749,8 +749,8 @@
     },
     {
       "id": "save", "parent": "single", "title": "审阅后的显式保存",
-      "status": "待接入", "stage": "下一批 · 公开保存",
-      "note": "用户核对摘要后提交 request_id 与 expected_digest。需覆盖摘要变化、同请求重提与重启重读。",
+      "status": "阶段已验", "stage": "正式会话 · 隔离验证",
+      "note": "用户核对摘要后提交 request_id 与 expected_digest。已验证摘要变化拒绝、同请求重提与重启精确重读。",
       "sources": [
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
         ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"]

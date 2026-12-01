@@ -130,6 +130,7 @@ func (s *Server) CloseDevelopmentControl(ctx context.Context) error {
 	taskServer, taskRuntime := s.developmentTaskHTTP, s.developmentTaskRuntime
 	watched := s.developmentTaskWatchDone
 	s.taskEnvironment = nil
+	s.taskArtifactSource = nil
 	s.developmentMu.Unlock()
 	var err error
 	// Fence/cancel model calls before waiting for HTTP handlers to drain.

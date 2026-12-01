@@ -1,6 +1,6 @@
 # 受控开发尝试：工具通道、委托、事件与取消 / 预算合同 v1
 
-更新时间：2026-11-25
+更新时间：2026-12-01
 
 状态：单尝试领域规则、SQLite 持久状态 / 提议 / 事件事务、当前资格读取、任务凭据与独立回环通道已实现并以固定响应验证。默认未启用；受限 SDK Agent 工作进程 / 事件、模型等待取消及所属 SDK 进程组终止已固定响应验证；固定 Go 探针代码沙箱、受限工具与归属清理现已真实验收，SDK 收尾接线已定向验证；真实 SDK 与固定代码容器同次任务的候选 / 测试 / 产物及命令中取消已联合验证；原生 HTTP 已通过固定上游验证，真实厂商资格及通用沙箱仍待收口。所属功能见[主专题](../features/workflow/controlled-software-development-team-v1.md)，实施记录见[集中任务卡](../task-cards/development-task-probe-v1-plan.md)。
 
@@ -16,7 +16,7 @@
 | `GET /internal/development/v1/attempts/{attempt_id}/tool-catalog` | 读取本通道唯一冻结工具目录 | 不开放 SDK 默认终端、MCP 或递归委派 |
 | `GET /internal/development/v1/attempts/{attempt_id}/events` | `after_sequence` / `limit` 增量读取 | 最多 50 项，显式 `next_sequence / has_more / record_version`；读取不触发执行 |
 
-这些路由只注册在内部回环监听器，核对来源与 Host、拒绝 Origin，并要求短期任务 bearer。SDK 无权签发凭据、写入权威事件或确认取消成功。工作台正式会话经单独的公开接口确认、启动和取消固定响应任务，读取尝试详情。公开事件分页待接入。[公开 HTTP 面](development-task-delivery-v1.md#公开-http-面)
+这些路由只注册在内部回环监听器，核对来源与 Host、拒绝 Origin，并要求短期任务 bearer。SDK 无权签发凭据、写入权威事件或确认取消成功。工作台正式会话经单独的公开接口确认、启动和取消固定响应任务，读取尝试详情并分页重读有序事件。[公开 HTTP 面](development-task-delivery-v1.md#公开-http-面)
 
 模型请求只接受 `model / messages / max_completion_tokens / tools` 及显式为 `false` 的 `stream / parallel_tool_calls`。未知、重复、空值、大小写别名、尾随 JSON 拒绝；总请求最多 262144 字节、消息最多 64 条、单条文本最多 65536 UTF-8 字节。消息仅文本及原生 assistant `tool_calls` / tool `tool_call_id`；不解析答案正文里的 JSON。模型必须精确匹配冻结模型名，单响应最多一个工具调用，多个调用整体拒绝。
 

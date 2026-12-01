@@ -41,19 +41,9 @@ func (m *TaskMetadata) AttemptView(ctx context.Context, s TaskScope, task, attem
 		return v, ErrUnavailable
 	}
 	defer tx.Rollback()
-	t, err := readTask(ctx, tx, s, task)
+	r, err := readTaskAttempt(ctx, tx, s, task, attempt)
 	if err != nil {
 		return v, err
-	}
-	if t.AttemptID != attempt {
-		return v, ErrNotFound
-	}
-	r, err := readRecord(ctx, tx, s.Identity, attempt)
-	if err != nil {
-		return v, err
-	}
-	if !belongsToTask(r, s, task, attempt) || len(r.Control.events) == 0 {
-		return v, ErrTaskCorrupt
 	}
 	last := r.Control.events[len(r.Control.events)-1]
 	v = TaskAttemptView{
@@ -85,4 +75,44 @@ func (m *TaskMetadata) AttemptView(ctx context.Context, s TaskScope, task, attem
 		v.Tool = active
 	}
 	return v, tx.Commit()
+}
+
+func readTaskAttempt(ctx context.Context, q queryer, s TaskScope, task, attempt string) (*Record, error) {
+	t, err := readTask(ctx, q, s, task)
+	if err != nil {
+		return nil, err
+	}
+	if t.AttemptID != attempt {
+		return nil, ErrNotFound
+	}
+	r, err := readRecord(ctx, q, s.Identity, attempt)
+	if err != nil {
+		return nil, err
+	}
+	if !belongsToTask(r, s, task, attempt) {
+		return nil, ErrTaskCorrupt
+	}
+	return r, nil
+}
+
+func (m *TaskMetadata) readAttempt(ctx context.Context, s TaskScope, task, attempt string) (*Record, error) {
+	if !s.valid() || !idPattern.MatchString(task) || !idPattern.MatchString(attempt) {
+		return nil, ErrTaskInvalid
+	}
+	if err := m.host.AuthorizeTask(ctx, s, TaskRead); err != nil {
+		return nil, err
+	}
+	tx, err := m.store.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return nil, ErrUnavailable
+	}
+	defer tx.Rollback()
+	r, err := readTaskAttempt(ctx, tx, s, task, attempt)
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, ErrUnavailable
+	}
+	return r, nil
 }

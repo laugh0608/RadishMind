@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -29,6 +30,7 @@ type TaskWorkers struct {
 	SDKPath        string
 	SDKArgs        []string
 	ChannelURL     string
+	Delivery       *TaskDelivery
 }
 
 type taskOwnerFile struct {
@@ -122,6 +124,11 @@ func (h TaskWorkers) Prepare(ctx context.Context, o control.TaskResourceOwner, p
 	workerDir, err := os.MkdirTemp("", "radishmind-task-sdk-")
 	if err != nil {
 		return none, nil, ErrSandbox
+	}
+	if h.Delivery != nil {
+		if err := h.Delivery.retain(o, session); err != nil {
+			return none, nil, errors.Join(err, os.RemoveAll(workerDir))
+		}
 	}
 	launch := control.WorkerLaunch{Command: control.WorkerCommand{Path: h.SDKPath, Args: slices.Clone(h.SDKArgs), Dir: workerDir}, InitialMessages: messages, ChannelURL: h.ChannelURL, Sandbox: session}
 	return launch, func() error { return os.RemoveAll(workerDir) }, nil
