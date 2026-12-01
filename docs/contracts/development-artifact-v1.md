@@ -2,7 +2,7 @@
 
 更新时间：2026-12-01
 
-状态：固定 Go 探针已验证真实 SDK 与代码沙箱同次任务的固定响应保存 / 导出。阶段 1 正式会话已接入临时候选预览、显式保存与历史读取、导出。工作台的公开接线已通过隔离测试，真实 SDK / Docker 联调待验收。[公开 HTTP 面](development-task-delivery-v1.md#公开-http-面)
+状态：阶段 1 正式会话已接入临时候选预览、显式保存、历史读取与导出。Chrome 在 `linux/arm64` 工作台通过固定响应驱动冻结 SDK 和实际代码容器，核对候选摘要、显式保存、JSON 导出，以及冷重启后按原标识读取。[公开 HTTP 面](development-task-delivery-v1.md#公开-http-面) · [阶段 1 验收](../devlogs/2026-W49.md#2026-12-01-正式工作台固定响应与隔离运行验收)
 
 所属功能：[隔离代码执行与候选交付](../features/workflow/controlled-software-development-team/isolated-code-execution-and-delivery-v1.md)、[运行状态与证据](../features/workflow/controlled-software-development-team/team-runtime-state-and-artifacts-v1.md)。本轮范围由项目所有者明确批准，沿用[集中任务卡](../task-cards/development-task-probe-v1-plan.md)。
 
@@ -121,4 +121,4 @@
 
 合成验证覆盖实际 patch 应用、来源 / 候选 / 策略错绑、旧测试、未知退出、截断 / OOM、非法 UTF-8、敏感文本、严格字段、显式保存失败与重试、并发配额、数据库不可变、损坏拒绝、撤权和重启精确重读。schema 验证在既有平台 Python 聚合中使用本地 registry；未新增平行任务卡或 readiness checker。
 
-阶段 0 的[分层验证](../devlogs/2026-W44.parts/development-artifacts-20261031.md)与[联合验收](../devlogs/2026-W44.parts/development-joint-20261031.md)分别记录 SQLite 和真实 SDK / 代码沙箱的证据。阶段 1 已另行验证正式会话的候选预览、保存事务失败回滚、摘要冲突、过期重提、精确重读与导出。[阶段 1 记录](../devlogs/2026-W49.md)
+阶段 0 的[分层验证](../devlogs/2026-W44.parts/development-artifacts-20261031.md)与[联合验收](../devlogs/2026-W44.parts/development-joint-20261031.md)分别记录 SQLite 和真实 SDK / 代码沙箱的证据。阶段 1 隔离测试另行验证正式会话的保存事务失败回滚、摘要冲突及过期重提。[隔离验证记录](../devlogs/2026-W49.md#2026-12-01-单-agent-公开交付审阅)

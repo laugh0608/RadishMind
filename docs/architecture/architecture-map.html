@@ -131,13 +131,13 @@
   </div></header>
   <main class="wrap">
     <div class="intro"><div><h1>架构与进度图</h1><p>沿树枝查看模块归属，选择节点追踪上下游、交付阶段与验收依据。</p></div>
-      <div class="stamp">最近复核 <time datetime="2026-11-29">2026-11-29</time></div></div>
+      <div class="stamp">最近复核 <time datetime="2026-12-01">2026-12-01</time></div></div>
     <div class="workspace">
       <div class="toolbar" role="group" aria-label="查找模块">
         <label class="search"><input id="search" type="search" aria-label="搜索模块、阶段或代码路径" placeholder="搜索模块、阶段或代码路径"></label>
         <select id="filter" aria-label="筛选节点状态"><option value="">全部状态</option></select>
         <button id="overview">返回总览</button><button id="expand">展开全树</button>
-        <button class="mainline" id="focus-node">定位当前主线 ↗</button>
+        <button class="mainline" id="focus-node">定位下一步 ↗</button>
       </div>
       <div class="panes">
         <section class="board" aria-label="模块归属树">
@@ -157,12 +157,12 @@
   <!-- 节点只登记一次归属和直接上游。sources 中的路径相对仓库根目录。 -->
   <script type="application/json" id="map-data">
 {
-  "focus": "value",
+  "focus": "wb-platform",
   "nodes": [
     {
       "id": "mind", "parent": null, "title": "RadishMind",
       "status": "部分交付", "stage": "内部开发者预览",
-      "note": "平台连接应用创建、受控运行、结果审查和回归验证。正式工作台的固定 Go 单 Agent 技术交付已验收，下一步等待真实任务价值复核窗口。",
+      "note": "平台连接应用创建、受控运行、结果审查和回归验证。固定 Go 单 Agent 的正式工作台技术交付已验收。下一批技术工作为 Windows PowerShell 工作台验收，等待目标环境。",
       "sources": [
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
         ["docs/radishmind-capability-matrix.md","RadishMind 能力矩阵"]
@@ -216,13 +216,14 @@
     },
     {
       "id": "wb-platform", "parent": "workbench", "title": "平台与独立用户验收",
-      "status": "待验证", "stage": "独立使用暂缓",
-      "note": "已有宿主机 Chrome、ARM64 容器与仿真 AMD64 容器的技术证据。Windows PowerShell、原生 x86-64 宿主及独立用户持续使用仍待验收。",
+      "status": "待验证", "stage": "下一批：Windows PowerShell · 等待环境",
+      "note": "已有 macOS Chrome、ARM64 容器与仿真 AMD64 容器的技术证据。待 Windows 实机或虚拟机验证 Prompt / Workflow 的固定响应、保存及数据恢复。原生 Linux x86-64 待验，独立用户试用暂缓。",
       "sources": [
         ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"],
-        ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
+        ["docs/platform/local-persistent-workbench-operations-v1.md#宿主机准备与启动","本机持久工作台运行指南 v1"],
+        ["docs/radishmind-current-focus.md#next-actions","当前推进焦点 · 接下来事项"]
       ],
-      "upstream": {}
+      "upstream": {"wb-run":"本机入口与冷重启","wb-backup":"停服备份与新目录恢复"}
     },
     {
       "id": "apps", "parent": "workspace", "title": "应用开发与发布",
@@ -670,7 +671,7 @@
     },
     {
       "id": "devteam", "parent": "runtime", "title": "受控软件开发团队",
-      "status": "推进中", "stage": "等待真实单 Agent 价值复核",
+      "status": "部分交付", "stage": "阶段 1 已验 · 价值复核等待模型窗口",
       "note": "阶段 1 已交付固定 Go 单任务的一次编码尝试，固定团队的投入取决于真实单 Agent 价值复核。",
       "sources": [
         ["docs/features/workflow/controlled-software-development-team-v1.md","多 Agent 协同与受控软件开发团队 v1"],
@@ -699,8 +700,8 @@
     },
     {
       "id": "attempt", "parent": "single", "title": "计划、尝试与取消",
-      "status": "阶段已验", "stage": "工作台隔离测试",
-      "note": "Go 协调器在共享 SQLite 原子消费确认、分配唯一尝试和执行槽；固定响应执行须显式配置，重启后按旧实例核对资源。",
+      "status": "阶段已验", "stage": "ARM64 正式工作台与隔离测试",
+      "note": "Go 协调器在共享 SQLite 原子消费确认、分配唯一尝试和执行槽。ARM64 工作台已验证运行中取消，任务结果未知，终止和资源回收均已确认。",
       "sources": [
         ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"],
         ["docs/contracts/development-attempt-control-v1.md","受控开发尝试：工具通道、委托、事件与取消 / 预算合同 v1"]
@@ -719,8 +720,8 @@
     },
     {
       "id": "package", "parent": "single", "title": "开发包与交付历史",
-      "status": "已实现", "stage": "共享 SQLite 与正式读取",
-      "note": "developmentartifact 持有不可变开发包。已保存包支持分页、读取与导出，保存事务与幂等回执共用提交边界。",
+      "status": "阶段已验", "stage": "共享 SQLite · 精确读取与导出",
+      "note": "developmentartifact 持有不可变开发包，保存与幂等回执共用事务。已保存包支持分页，ARM64 工作台已验证冷重启按原标识重读和单包 JSON 导出。",
       "sources": [
         ["docs/contracts/development-artifact-v1.md","受控开发：产物保存与导出合同 v1"],
         ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"]
@@ -729,8 +730,8 @@
     },
     {
       "id": "events", "parent": "single", "title": "尝试事件分页",
-      "status": "阶段已验", "stage": "正式会话 · 隔离验证",
-      "note": "按当前会话、任务和尝试授权，用 after_sequence 重读有序事件。已验证重复游标、断档、撤权与重启后重读。",
+      "status": "阶段已验", "stage": "正式会话 · 有序读取与冷重启",
+      "note": "按当前会话、任务和尝试授权，用 after_sequence 重读有序事件。ARM64 工作台已验证正常及取消尝试的冷重启重读；异常游标和撤权有隔离测试。",
       "sources": [
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
         ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"]
@@ -739,8 +740,8 @@
     },
     {
       "id": "preview", "parent": "single", "title": "临时候选预览",
-      "status": "阶段已验", "stage": "正式会话 · 隔离验证",
-      "note": "可信资源终止后按原尝试读取候选，返回摘要、测试证据和原到期时间。已验证缺失、过期和终止未确认。",
+      "status": "阶段已验", "stage": "正式会话 · 候选与测试证据",
+      "note": "资源终止获确认后按原尝试读取临时候选。ARM64 工作台已核对候选与受保护测试的同一摘要；快照缺失、过期和终止未确认有隔离测试。",
       "sources": [
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
         ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"]
@@ -749,8 +750,8 @@
     },
     {
       "id": "save", "parent": "single", "title": "审阅后的显式保存",
-      "status": "阶段已验", "stage": "正式会话 · 隔离验证",
-      "note": "用户核对摘要后提交 request_id 与 expected_digest。已验证摘要变化拒绝、同请求重提与重启精确重读。",
+      "status": "阶段已验", "stage": "正式会话 · 显式确认摘要",
+      "note": "用户核对摘要后提交 request_id 与 expected_digest。ARM64 工作台已验证显式保存；摘要变化拒绝与同请求重提有隔离测试。",
       "sources": [
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
         ["docs/contracts/development-task-delivery-v1.md","单 Agent 开发任务：公开交付合同 v1"]
@@ -769,7 +770,7 @@
     },
     {
       "id": "value", "parent": "devteam", "title": "真实单 Agent 价值复核",
-      "status": "待验证", "stage": "等待获准模型与费用窗口",
+      "status": "暂停", "stage": "等待获准模型与费用窗口",
       "note": "在获准的有限任务与费用窗口内记录质量、干预、失败和成本，再决定是否投入固定团队。",
       "sources": [
         ["docs/features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md","受控开发团队：实施顺序与效果验证 v1"],
