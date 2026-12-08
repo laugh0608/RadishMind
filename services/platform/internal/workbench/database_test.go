@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -123,6 +124,34 @@ func TestColdBackupRestorePreservesDataAndRejectsTampering(t *testing.T) {
 	}
 	if _, err := Restore(context.Background(), backup, filepath.Join(t.TempDir(), "tampered")); err == nil {
 		t.Fatal("restored tampered backup")
+	}
+}
+
+func TestBackupUsesLiteralDestinationPath(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows directory names cannot contain a colon")
+	}
+	cfg := loadedWorkbenchConfig(t)
+	t.Chdir(t.TempDir())
+	if err := os.Mkdir("archive", 0700); err != nil {
+		t.Fatal(err)
+	}
+	backupErr := Backup(t.Context(), cfg, "file:archive", "test-build")
+	entries, err := os.ReadDir("archive")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 0 {
+		t.Fatalf("backup wrote outside its destination: %v (backup error: %v)", entries, backupErr)
+	}
+	if backupErr != nil {
+		t.Fatal(backupErr)
+	}
+	if _, err := Restore(t.Context(), "file:archive", "restored"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Inspect(t.Context(), filepath.Join("restored", "data", "radishmind.db"), false); err != nil {
+		t.Fatal(err)
 	}
 }
 

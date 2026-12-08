@@ -66,6 +66,11 @@ func backupLocked(ctx context.Context, cfg config.Config, destination, buildVers
 	if destination == "" {
 		return errors.New("backup requires an explicit new destination directory")
 	}
+	// SQLite can interpret a name beginning with file: as a URI.
+	destination, err = filepath.Abs(destination)
+	if err != nil {
+		return fmt.Errorf("resolve backup destination: %w", err)
+	}
 	if err := os.Mkdir(destination, 0700); err != nil {
 		return fmt.Errorf("create new backup directory (existing targets are never overwritten): %w", err)
 	}

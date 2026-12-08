@@ -100,7 +100,7 @@ cp deploy/workbench-native.example.json var/workbench/platform.json
   --output var/workbench-restored-001
 ```
 
-备份与恢复目标必须不存在，父目录须先准备。备份用 SQLite `VACUUM INTO` 生成一致快照，经完整性、外键、迁移和 SHA-256 校验后最后写入清单。产物为 `radishmind.db`、`platform.json`、`manifest.json`；数据库含用户材料，应私有保存。普通备份不含凭据文件，远端配置改为恢复目录中的 `secrets/provider-key` 引用。来源版本在清单中保留，不替代实际迁移集合兼容检查。
+备份与恢复目标必须不存在，父目录须先准备。备份按文件系统路径确定输出目录，并将绝对快照路径交给 SQLite `VACUUM INTO`。快照经完整性、外键、迁移和 SHA-256 校验后最后写入清单。产物为 `radishmind.db`、`platform.json`、`manifest.json`；数据库含用户材料，应私有保存。普通备份不含凭据文件，远端配置改为恢复目录中的 `secrets/provider-key` 引用。来源版本在清单中保留，不替代实际迁移集合兼容检查。
 
 `upgrade` 只允许当前二进制认识的迁移子集，先成功冷备份，再调用原迁移执行器。未知或校验不符的迁移不能升级；迁移失败保留数据库、备份和错误，不自动启动或回退。未完成的备份目录没有有效清单，不能恢复。必要时从备份恢复到另一目录并使用匹配版本调查，不覆盖唯一旧库。
 
