@@ -157,12 +157,12 @@
   <!-- 节点只登记一次归属和直接上游。sources 中的路径相对仓库根目录。 -->
   <script type="application/json" id="map-data">
 {
-  "focus": "wb-platform",
+  "focus": "value",
   "nodes": [
     {
       "id": "mind", "parent": null, "title": "RadishMind",
       "status": "部分交付", "stage": "内部开发者预览",
-      "note": "平台连接应用创建、受控运行、结果审查和回归验证。固定 Go 单 Agent 与 Windows ARM64 工作台已完成固定响应技术验收。下一批本机交付技术验收等待原生 Linux x86-64 宿主。",
+      "note": "平台连接应用创建、受控运行、结果审查和回归验证。固定 Go 单 Agent 与 Windows ARM64 工作台已完成固定响应技术验收。下一开发阶段为有限真实单 Agent 价值复核，等待获准模型窗口。",
       "sources": [
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
         ["docs/radishmind-capability-matrix.md","RadishMind 能力矩阵"]
@@ -216,7 +216,7 @@
     },
     {
       "id": "wb-platform", "parent": "workbench", "title": "平台与独立用户验收",
-      "status": "待验证", "stage": "下一批：原生 Linux x86-64 · 等待环境",
+      "status": "待验证", "stage": "兼容性验收待环境 · 原生 Linux x86-64",
       "note": "已有 macOS Chrome、ARM64 容器、仿真 AMD64 容器和 Windows ARM64 PowerShell 的技术证据。Windows 已验证固定响应、显式保存、运行中备份拒绝、冷重启和新目录恢复。原生 Linux x86-64 待验，独立用户试用暂缓。",
       "sources": [
         ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"],
@@ -771,8 +771,8 @@
     },
     {
       "id": "value", "parent": "devteam", "title": "真实单 Agent 价值复核",
-      "status": "暂停", "stage": "等待获准模型与费用窗口",
-      "note": "在获准的有限任务与费用窗口内记录质量、干预、失败和成本，再决定是否投入固定团队。",
+      "status": "暂停", "stage": "下一开发阶段 · 等待获准模型窗口",
+      "note": "先核对一个精确提供方和模型的工具往返、实报用量及完整输入上界，再沿固定三文件 Go 任务记录质量、干预、失败和成本，决定是否投入固定团队。",
       "sources": [
         ["docs/features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md","受控开发团队：实施顺序与效果验证 v1"],
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
