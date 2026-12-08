@@ -131,7 +131,7 @@
   </div></header>
   <main class="wrap">
     <div class="intro"><div><h1>架构与进度图</h1><p>沿树枝查看模块归属，选择节点追踪上下游、交付阶段与验收依据。</p></div>
-      <div class="stamp">最近复核 <time datetime="2026-12-01">2026-12-01</time></div></div>
+      <div class="stamp">最近复核 <time datetime="2026-12-08">2026-12-08</time></div></div>
     <div class="workspace">
       <div class="toolbar" role="group" aria-label="查找模块">
         <label class="search"><input id="search" type="search" aria-label="搜索模块、阶段或代码路径" placeholder="搜索模块、阶段或代码路径"></label>
@@ -157,12 +157,12 @@
   <!-- 节点只登记一次归属和直接上游。sources 中的路径相对仓库根目录。 -->
   <script type="application/json" id="map-data">
 {
-  "focus": "trace",
+  "focus": "wb-backup",
   "nodes": [
     {
       "id": "mind", "parent": null, "title": "RadishMind",
       "status": "部分交付", "stage": "内部开发者预览",
-      "note": "平台连接应用创建、受控运行、结果审查和回归验证。Gateway 历史请求只读轨迹首批已交付。受控开发等待有限真实单 Agent 价值复核的获准模型窗口。",
+      "note": "平台连接应用创建、受控运行、结果审查和回归验证。下一次本机验证建议联验已保存开发包的冷恢复与导出。真实单 Agent 价值复核等待获准模型窗口。",
       "sources": [
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
         ["docs/radishmind-capability-matrix.md","RadishMind 能力矩阵"]
@@ -189,8 +189,8 @@
     },
     {
       "id": "workbench", "parent": "workspace", "title": "本机持久工作台",
-      "status": "部分交付", "stage": "宿主机与两种容器架构技术证据",
-      "note": "同一入口提供正式 Web、Go 平台和受控 Python 工作进程，以本地会话和共享 SQLite 支撑 Prompt 与 Workflow。",
+      "status": "部分交付", "stage": "macOS、容器及 Windows ARM64 PowerShell 技术证据",
+      "note": "同一入口提供正式 Web、Go 平台和受控 Python 工作进程，以本地会话和共享 SQLite 支撑 Prompt、Workflow 与受限单 Agent。日常开发在 macOS 进行。",
       "sources": [
         ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"]
       ],
@@ -208,16 +208,18 @@
     {
       "id": "wb-backup", "parent": "workbench", "title": "冷备份、升级与恢复",
       "status": "阶段已验", "stage": "本机数据生命周期",
-      "note": "按数据目录冷备份并恢复至新目录。已验证宿主机与 ARM64 容器间的备份迁移，以及仿真 AMD64 容器内的新目录恢复。",
+      "note": "macOS CLI 已复核绝对备份路径和新目录恢复。恢复副本经复验后才发布到正式路径。下一次建议用一份单 Agent 合成交付包核对冷恢复后的原标识、测试证据与导出。",
       "sources": [
-        ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"]
+        ["docs/platform/local-persistent-workbench-operations-v1.md#冷备份升级和恢复","工作台冷备份、升级和恢复"],
+        ["docs/devlogs/2026-W50.md#2026-12-08-本机工作台复验通过后发布恢复库","macOS 恢复复验"],
+        ["docs/radishmind-current-focus.md#next-actions","接下来事项"]
       ],
       "upstream": {"sqlite":"共享数据文件"}
     },
     {
       "id": "wb-platform", "parent": "workbench", "title": "平台与独立用户验收",
-      "status": "待验证", "stage": "发布准备期兼容性验收 · 原生 Linux x86-64",
-      "note": "已有 macOS Chrome、ARM64 容器、仿真 AMD64 容器和 Windows ARM64 PowerShell 的技术证据。Windows 已验证固定响应、显式保存、运行中备份拒绝、冷重启和新目录恢复。原生 Linux x86-64 待验，独立用户试用暂缓。",
+      "status": "待验证", "stage": "发布准备期宿主兼容验收",
+      "note": "Windows 11 ARM64 PowerShell 已验证固定响应 HTTP、显式保存、运行中备份拒绝、冷重启与新目录恢复。发布准备期再验证原生 Linux x86-64 宿主及 Windows 浏览器交互。独立用户试用暂缓。",
       "sources": [
         ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"],
         ["docs/platform/local-persistent-workbench-operations-v1.md#宿主机准备与启动","本机持久工作台运行指南 v1"],
@@ -507,13 +509,13 @@
       "upstream": {"protocol":"推理接口","history":"请求审查"}
     },
     {
-      "id": "trace", "parent": "gateway", "title": "路由决策解释",
+      "id": "trace", "parent": "gateway", "title": "路由决策解释与历史轨迹",
       "status": "部分交付", "stage": "请求详情 · 单次解释与历史轨迹首批",
       "note": "从脱敏请求详情解释计划备用、实际尝试、已记录原因和估算覆盖。现有 v3 记录可逐步查看，旧记录和派发证据缺口明确提示。开发运行详情与完整事件回放按需评审。",
       "sources": [
         ["docs/features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md#historical-request-trace","Gateway 历史请求只读轨迹首批"]
       ],
-      "upstream": {"history":"脱敏请求事实","selection":"路由依据"}
+      "upstream": {"history":"脱敏详情中的冻结路由计划、尝试及结果"}
     },
     {
       "id": "runtime", "parent": "products", "title": "工作流与 Agent 运行时",
@@ -762,12 +764,12 @@
     {
       "id": "devui", "parent": "single", "title": "正式 Web 交付审阅",
       "status": "阶段已验", "stage": "正式 Web · 冻结控制器浏览器验证",
-      "note": "Chrome 已通过固定响应正常交付、取消、显式保存、导出及冷重启。断线、撤权与回执恢复已有合成 API 证据。",
+      "note": "ARM64 工作台 Chrome 已验证固定响应交付、取消、显式保存、导出及冷重启。macOS 离线浏览器后续复核完整差异、事件续读、历史分页、保存回执和导出对应的原保存记录。",
       "sources": [
         ["docs/features/workflow/controlled-software-development-team/collaboration-workspace-ui-v1.md","受控开发团队：协作工作区与群聊交互 v1"],
-        ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"]
+        ["docs/devlogs/2026-W50.md#closeout-20261208","本机浏览器复核记录"]
       ],
-      "upstream": {"events":"事件读取","preview":"候选证据","save":"保存回执","web":"正式产品界面"}
+      "upstream": {"events":"事件读取","preview":"候选证据","save":"保存回执","package":"历史列表、精确重读和导出","web":"正式产品界面"}
     },
     {
       "id": "value", "parent": "devteam", "title": "真实单 Agent 价值复核",
@@ -915,10 +917,10 @@
     {
       "id": "sqlite", "parent": "store", "title": "共享 SQLite",
       "status": "阶段已验", "stage": "sqlite_dev 与工作台",
-      "note": "组件复用共享文件、迁移与事务，按域校验版本、权限和作用域；已有冷重启读取证据。",
+      "note": "组件复用共享文件、迁移与事务，按域校验版本、权限和作用域。运行连接和工作台只读检查共用文件 URI 构造，Windows ARM64 盘符路径已通过技术复验。",
       "sources": [
         ["docs/platform/local-sqlite-dev-persistence-v1.md","本地 SQLite 开发持久化 v1"],
-        ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"]
+        ["docs/devlogs/2026-W50.md#windows-arm64-acceptance","Windows ARM64 SQLite 路径验收"]
       ],
       "upstream": {}
     },

@@ -1,6 +1,6 @@
 # RadishMind 当前推进焦点
 
-更新时间：2026-12-08（Gateway 历史请求只读轨迹首批已交付，真实单 Agent 价值复核等待模型窗口）
+更新时间：2026-12-08（收尾复核完成，下一次建议联验单 Agent 交付包冷恢复）
 
 ## 文档职责
 
@@ -32,6 +32,8 @@
 
 ## 接下来事项（2026-12-08）
 
+**下一次本机验证建议。** 在 macOS 隔离目录复用既有固定响应联调夹具，用一个代表任务串起「显式保存交付包 → 停服冷备份 → 恢复至新目录 → 按原标识重读和导出」。核对恢复前后的包标识和包摘要，确认测试记录仍指向同一候选摘要，并用既有 `ParseExport` 验证 JSON。确认重读沿用原记录，执行配置需在恢复后显式选定。以一份备份和一个恢复目标为上限，通过后记录结果，可复现的断点才进入修复。需要服务或容器运行窗口时按既有规则确认。[工作台冷恢复](platform/local-persistent-workbench-operations-v1.md#冷备份升级和恢复) · [单 Agent 公开交付合同](contracts/development-task-delivery-v1.md)
+
 **所有者选定的 Gateway 历史请求只读轨迹首批已交付。** 在原请求详情按顺序查看当次路由计划、主备尝试、回退依据与请求结果，明确旧记录和派发证据缺口。进一步扩展按实际审查需要确认。[历史轨迹首批](features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md#historical-request-trace)
 
 受控开发的有限真实单 Agent 价值复核等待获准模型窗口。窗口恢复后，先用可信宿主的 `ConnectDevelopmentNativeHTTP` 核对一个精确提供方和模型的非流式工具往返、实报用量和派发前完整输入上界。资格核对通过后，确认真实任务接线，以现有合成三文件 Go 任务为首个样本，记录质量、干预、失败与成本，据此决定团队投入。[价值复核点](features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md#single-agent-value-review)
@@ -56,6 +58,7 @@ Windows 11 ARM64 的 `pwsh ./start.ps1 workbench` 已验证同一技术链和正
 
 | 顺位 | 目标 | 完成或进入条件 |
 | --- | --- | --- |
+| 下一次本机验证建议 | 单 Agent 已保存交付包冷恢复 | 同一份合成交付包经新目录恢复后精确重读，核对候选、测试证据和导出 |
 | 已交付 | Gateway 历史请求只读轨迹首批 | 现有详情可逐步查看已记录的 v3 计划、尝试、回退依据和结果 |
 | 下一受控开发阶段，待模型窗口 | 真实单 Agent 价值复核 | 恢复获准模型窗口，核对精确模型资格和完整输入上界，再记录有限任务的质量、干预、失败与成本 |
 | 发布准备期兼容性验收 | 原生 Linux x86-64 本机工作台 | 进入发布准备期后在目标宿主上，验证固定响应运行、显式保存、冷重启与新目录恢复 |

@@ -1,6 +1,6 @@
 # RadishMind 系统架构
 
-更新时间：2026-12-01
+更新时间：2026-12-08
 
 ## 架构职责
 
@@ -12,9 +12,9 @@ RadishMind 是 AI 工具、工作流、模型网关和 Copilot 集成平台，�
 
 ## 本机交付目标与架构约束
 
-[本机持久工作台交付](features/user-workspace/local-persistent-workbench-delivery-v1.md)已按确认范围实现统一配置、Web 接线和数据生命周期。macOS 宿主机浏览器、`linux/arm64` 容器和 OrbStack 仿真 `linux/amd64` 容器已有固定响应技术证据。Windows PowerShell 和原生 Linux x86-64 仍待验收，独立用户试用和真实模型效果验证暂缓。工作台组合正式 Web、Go Platform、Python Runtime、本地 Session 和共享 SQLite，既有 PostgreSQL 开发测试能力继续可用。
+[本机持久工作台交付](features/user-workspace/local-persistent-workbench-delivery-v1.md)已按确认范围实现统一配置、Web 接线和数据生命周期。macOS 宿主机浏览器、`linux/arm64` 容器、OrbStack 仿真的 `linux/amd64` 容器和 Windows 11 ARM64 PowerShell 均已有固定响应技术证据。原生 Linux x86-64 宿主和 Windows 浏览器交互安排在发布准备期验收，独立用户试用和真实模型效果验证暂缓。工作台组合正式 Web、Go Platform、Python Runtime、本地 Session 和共享 SQLite，既有 PostgreSQL 开发测试能力继续可用。
 
-由现有 Go 服务提供正式 Web 静态资源、严格的公开运行时配置和既有 API，形成单一浏览器来源；Python 仍为受控工作进程。宿主机与一个工作台容器共用运行档，默认只公开回环地址 `4100`，不增加 Node、反向代理、Auth 或数据库服务。首次初始化、日常启动、显式升级及冷备份恢复分开，复用已有 SQLite 迁移和身份 bootstrap，不复制领域实现。实现落点为 `internal/workbench`、平台 `workbench` 子命令及 Web `src/runtime/workbenchConfiguration.ts`；SQLite 迁移集合统一由 `migrations/sqlite` 导出，领域 SQL 不变。运行步骤见[工作台指南](platform/local-persistent-workbench-operations-v1.md)。Session / Run / Result Artifact 保持各自数据职责，重启读取不自动恢复执行或重放；开发身份头不用于共享网络认证。本机交付不授予生产能力，也不以全量拆包或通用协议重写为前提。现有实现映射与请求边界如下。
+由现有 Go 服务提供正式 Web 静态资源、严格的公开运行时配置和既有 API，形成单一浏览器来源；Python 仍为受控工作进程。宿主机与一个工作台容器共用运行档，默认只公开回环地址 `4100`，不增加 Node、反向代理、Auth 或数据库服务。首次初始化、日常启动、显式升级及冷备份恢复分开，复用已有 SQLite 迁移和身份 bootstrap，不复制领域实现。实现落点为 `internal/workbench`、平台 `workbench` 子命令及 Web `src/runtime/workbenchConfiguration.ts`；SQLite 迁移集合统一由 `migrations/sqlite` 导出，领域 SQL 不变。恢复副本在目标目录锁内完成文件校验和数据库复验后，才发布到工作台读取的路径。Session / Run / Result Artifact 保持各自数据职责，重启读取不自动恢复执行或重放；开发身份头不用于共享网络认证。本机交付不授予生产能力，也不以全量拆包或通用协议重写为前提。[工作台指南](platform/local-persistent-workbench-operations-v1.md)
 
 ## 当前进程与代码映射
 
@@ -23,7 +23,7 @@ RadishMind 是 AI 工具、工作流、模型网关和 Copilot 集成平台，�
 | 产品 Web | `apps/radishmind-web/` | React + Vite + TypeScript；应用、Workflow、Gateway 和管理端用户流程 |
 | 本地运维 Console | `apps/radishmind-console/` | 平台发现、诊断与只读证据；不代替正式产品 Web |
 | Go 平台服务 | `services/platform/` | HTTP、身份与权限、领域编排、持久化、配额、路由、运行与审计 |
-| 工作区策略 | `services/platform/internal/workspacepolicy/` | 标准库依赖的权限目录、四个内建角色、固定 digest 与独立策略测试；由 HTTP、身份服务和既有仓储直接消费 |
+| 工作区策略 | `services/platform/internal/workspacepolicy/` | 标准库依赖的权限目录、版本化内建角色、固定摘要与独立策略测试，v3 含 `workspace_developer`。由 HTTP、身份服务和既有仓储直接消费 |
 | 桥接层 | `services/platform/internal/bridge/` | 默认四个受控 Python 标准输入输出工作进程；健康握手、有界排队、取消、超时、崩溃重建、优雅关闭和请求隔离 |
 | Python 网关与运行时 | `services/gateway/`、`services/runtime/` | 规范请求分发、提供方适配、模型推理、规则与响应构建；`process_per_request` 保留显式回滚 |
 | 契约 | `contracts/`、`contracts/typescript/` | 规范 schema、产品资源协议和跨语言消费合同 |
@@ -60,6 +60,7 @@ Web / SDK / 上层项目
 - 北向已有 `/v1/chat/completions`、`/v1/responses`、`/v1/messages`、`/v1/models` 兼容接口；内部 Copilot 链使用 `CopilotRequest / CopilotResponse / CopilotGatewayEnvelope`。产品管理资源有各自规范契约，不强行归一为模型请求。
 - Go 负责请求准入与领域执行边界，Python 负责模型和 AI 生态适配。一次运行可能产生多个明确的提供方调用尝试；作用域、权限与配额不能由模型输出决定。
 - 默认重试与回退继续关闭或由调用方管理；已实现的开发测试态回退仅在独立门禁、允许的 API 密钥非流式请求、冻结路由和符合回退条件的类型化失败同时成立时执行。流式请求、非 API 密钥请求与生产态不自动继承此能力。
+- Web 的 Gateway 历史轨迹只读取当前请求详情中的已保存路由计划、尝试和结果。步进在当前页面内完成，保留历史版本与派发证据缺口。[历史轨迹首批](features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md#historical-request-trace)
 - 所有高风险交接重读精确资源与当前权限，跨负责模块仅传稳定引用；客户端快照、旧资格或准入状态投影不能代替执行授权。
 - API key、token、DSN 和 Provider 原始错误不进入 argv、公开日志或响应；错误保持稳定分类与脱敏上下文。取消、超时、关闭与持久化失败不伪造成功或回退样例。
 
