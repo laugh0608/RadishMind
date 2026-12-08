@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { developmentRequestId, DevelopmentRequestError, type DevelopmentAPI, type SavePayload, type StartPayload } from "./api.ts";
+import { developmentRequestId, type DevelopmentAPI, type SavePayload, type StartPayload } from "./api.ts";
 import { accessLost, Facts, Failure, type RejectAccess } from "./components.tsx";
 import { DevelopmentDelivery } from "./DevelopmentDelivery.tsx";
 import { DevelopmentPlan, verificationCommand } from "./DevelopmentPlan.tsx";
@@ -86,17 +86,7 @@ function TaskWorkspace({ initial, api, deny, scope, capabilities }: {
   );
   const save = useExplicitWrite(
     (payload: SavePayload) => api.save(taskId, attemptId, payload),
-    async (payload: SavePayload) => {
-      const receipt = await api.receipt(payload.request_id, "save_artifact", taskId, attemptId);
-      const saved = await api.artifact(receipt.artifact_id!).catch(failure => {
-        if (accessLost(failure)) throw new DevelopmentRequestError(403, "session");
-        throw failure;
-      });
-      if (saved.bundle.digest !== payload.expected_digest || saved.bundle.origin.task_id !== taskId || saved.bundle.origin.attempt_id !== attemptId) {
-        throw new DevelopmentRequestError(0, "contract");
-      }
-      return saved;
-    },
+    (payload: SavePayload) => api.recoverSave(taskId, attemptId, payload),
     saved => { window.location.hash = developmentHref(scope.workspace_id, scope.application_id, { artifactId: saved.artifact_id }); },
     deny,
   );

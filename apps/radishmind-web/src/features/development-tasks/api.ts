@@ -75,6 +75,12 @@ function checkRecord(record: ArtifactRecord, scope: ArtifactScope, id: string) {
   checkBundle(record.bundle, scope);
 }
 
+function checkSavedRecord(record: ArtifactRecord, taskId: string, attemptId: string, payload: SavePayload) {
+  assertBinding(record.request_id === payload.request_id && record.bundle.digest === payload.expected_digest
+    && record.bundle.origin.task_id === taskId && record.bundle.origin.attempt_id === attemptId);
+  return record;
+}
+
 export function createDevelopmentAPI(scope: ArtifactScope, signal: AbortSignal, fetcher: typeof fetch = fetch) {
   const root = "/v1/user-workspace/applications/" + encodeURIComponent(scope.application_id) + "/";
   async function request<K extends keyof Contract>(
@@ -136,6 +142,19 @@ export function createDevelopmentAPI(scope: ArtifactScope, signal: AbortSignal, 
       && prepared.plan.plan_digest === detail.plan.plan_digest && prepared.plan.attempt_plan.application_id === scope.application_id
       && prepared.expires_at_ms > prepared.prepared_at_ms);
     return prepared;
+  }
+
+  async function artifact(id: string) {
+    const record = await request("development-artifacts/" + encodeURIComponent(id), "artifact_record", { maxBytes: deliveryBytes });
+    checkRecord(record, scope, id);
+    return record;
+  }
+
+  async function receipt(requestId: string, operation: "start" | "save_artifact", taskId: string, attemptId?: string) {
+    const result = await request("development-requests/" + encodeURIComponent(requestId), "request_receipt");
+    assertBinding(result.request_id === requestId && result.operation === operation && result.task_id === taskId
+      && result.attempt_id && (!attemptId || result.attempt_id === attemptId));
+    return result;
   }
 
   return {
@@ -200,15 +219,20 @@ export function createDevelopmentAPI(scope: ArtifactScope, signal: AbortSignal, 
     },
     async save(taskId: string, attemptId: string, payload: SavePayload) {
       const record = await request(attemptPath(taskId, attemptId) + "/artifacts", "artifact_record", { body: payload, maxBytes: deliveryBytes });
-      checkBundle(record.bundle, scope, taskId, attemptId);
-      assertBinding(record.request_id === payload.request_id && record.bundle.digest === payload.expected_digest);
-      return record;
+      checkBundle(record.bundle, scope);
+      return checkSavedRecord(record, taskId, attemptId, payload);
     },
-    async artifact(id: string) {
-      const record = await request("development-artifacts/" + encodeURIComponent(id), "artifact_record", { maxBytes: deliveryBytes });
-      checkRecord(record, scope, id);
-      return record;
+    async recoverSave(taskId: string, attemptId: string, payload: SavePayload) {
+      const saved = await receipt(payload.request_id, "save_artifact", taskId, attemptId);
+      assertBinding(saved.artifact_id);
+      const record = await artifact(saved.artifact_id).catch(error => {
+        // Only a 404 from the receipt lookup can permit explicit resubmission.
+        if (developmentError(error).status === 404) throw new DevelopmentRequestError(403, "session");
+        throw error;
+      });
+      return checkSavedRecord(record, taskId, attemptId, payload);
     },
+    artifact,
     async exportArtifact(record: ArtifactRecord) {
       const requestId = developmentRequestId();
       const data = await request("development-artifacts/" + encodeURIComponent(record.artifact_id) + "/export", "artifact_export", {
@@ -218,12 +242,7 @@ export function createDevelopmentAPI(scope: ArtifactScope, signal: AbortSignal, 
       assertBinding(data.request_id === requestId && data.record.bundle.digest === record.bundle.digest);
       return data;
     },
-    async receipt(requestId: string, operation: "start" | "save_artifact", taskId: string, attemptId?: string) {
-      const result = await request("development-requests/" + encodeURIComponent(requestId), "request_receipt");
-      assertBinding(result.request_id === requestId && result.operation === operation && result.task_id === taskId
-        && result.attempt_id && (!attemptId || result.attempt_id === attemptId));
-      return result;
-    },
+    receipt,
   };
 }
 
