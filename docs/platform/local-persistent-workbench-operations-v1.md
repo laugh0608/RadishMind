@@ -106,7 +106,9 @@ cp deploy/workbench-native.example.json var/workbench/platform.json
 
 2026-10-31 新增的 `development_attempts` 与 `development_artifacts` 已纳入共享迁移集合；此前工作台库使用新构建时也须遵循上述显式升级流程。已有宿主机 / 容器验收记录针对当时迁移集，本轮受控开发测试只使用隔离数据库，未替日常库升级。新增表不会自动启用开发通道、SDK 或代码容器。
 
-恢复输出包含 `platform.json` 与 `data/radishmind.db`，保留原库和备份。启动前核对 Python、桥接脚本、Web 目录、监听来源和凭据，再执行 `check`。已知但不完整的迁移集需先 `upgrade`，才能 `serve`。恢复不会自动切换日常配置。
+恢复先把数据库复制到目标目录的 `data/radishmind.db.restoring`。文件校验和与数据库复验通过后，才改名为工作台读取的 `data/radishmind.db`。复制或复验中断时保留已写入的暂存文件供检查，重试请选择另一新目录。
+
+恢复成功的目录包含 `platform.json` 与 `data/radishmind.db`，保留原库和备份。启动前核对 Python、桥接脚本、Web 目录、监听来源和凭据，再执行 `check`。已知但不完整的迁移集需先 `upgrade`，才能 `serve`。恢复不会自动切换日常配置。
 
 ```bash
 ./start.sh workbench check --config var/workbench-restored-001/platform.json

@@ -33,7 +33,9 @@ func Restore(ctx context.Context, source, destination string) (BackupManifest, e
 		return BackupManifest{}, err
 	}
 	defer lock.Close()
-	for sourceName, target := range map[string]string{"radishmind.db": filepath.Join(dataDir, "radishmind.db"), "platform.json": filepath.Join(destination, "platform.json")} {
+	databasePath := filepath.Join(dataDir, "radishmind.db")
+	stagedDatabase := databasePath + ".restoring"
+	for sourceName, target := range map[string]string{"radishmind.db": stagedDatabase, "platform.json": filepath.Join(destination, "platform.json")} {
 		if err := copyNewFile(filepath.Join(source, sourceName), target); err != nil {
 			return BackupManifest{}, err
 		}
@@ -42,8 +44,19 @@ func Restore(ctx context.Context, source, destination string) (BackupManifest, e
 			return BackupManifest{}, errors.New("backup changed during restore; incomplete target preserved")
 		}
 	}
-	if _, err := Inspect(ctx, filepath.Join(dataDir, "radishmind.db"), true); err != nil {
-		return BackupManifest{}, err
+	_, inspectionErr := Inspect(ctx, stagedDatabase, true)
+	if err := ctx.Err(); err != nil {
+		return BackupManifest{}, fmt.Errorf("restore interrupted; incomplete target preserved: %w", err)
+	}
+	if inspectionErr != nil {
+		return BackupManifest{}, fmt.Errorf("validate restored database; incomplete target preserved: %w", inspectionErr)
+	}
+	// Publish in the newly created directory while holding its workbench lock.
+	if _, err := os.Lstat(databasePath); !errors.Is(err, os.ErrNotExist) {
+		return BackupManifest{}, errors.New("restore database destination exists or is inaccessible; incomplete target preserved")
+	}
+	if err := os.Rename(stagedDatabase, databasePath); err != nil {
+		return BackupManifest{}, fmt.Errorf("publish restored database; incomplete target preserved: %w", err)
 	}
 	return manifest, nil
 }
