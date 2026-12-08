@@ -1,8 +1,8 @@
 # 本机持久工作台运行指南 v1
 
-更新时间：2026-12-01
+更新时间：2026-12-08
 
-状态：命令、配置、Web 接线和运维实现已完成；2026-10-31 宿主机 Chrome 的首次使用、Prompt / Workflow、显式保存、冷重启与新目录恢复已完成固定响应验收，证据见 [W44 周志](../devlogs/2026-W44.md#2026-10-31-宿主机工作台验收与修复)。另行授权的 `linux/arm64` Docker 构建 / 运行、挂载限制、重启及容器与宿主机备份迁移也已通过技术验收，见 [Docker 验收记录](../devlogs/2026-W44.md#2026-10-31-docker-工作台交付验收)。已在 OrbStack 仿真环境补齐 `linux/amd64` 固定响应技术证据。Windows PowerShell、原生 x86-64 宿主和独立用户试用仍待验收，真实模型窗口继续暂停。[AMD64 验收](../devlogs/2026-W49.md#2026-12-01-linuxamd64-工作台技术验收)
+状态：命令、配置、Web 接线和运维实现已完成；2026-10-31 宿主机 Chrome 的首次使用、Prompt / Workflow、显式保存、冷重启与新目录恢复已完成固定响应验收，证据见 [W44 周志](../devlogs/2026-W44.md#2026-10-31-宿主机工作台验收与修复)。另行授权的 `linux/arm64` Docker 构建 / 运行、挂载限制、重启及容器与宿主机备份迁移也已通过技术验收，见 [Docker 验收记录](../devlogs/2026-W44.md#2026-10-31-docker-工作台交付验收)。已在 OrbStack 仿真环境补齐 `linux/amd64` 固定响应技术证据。Windows 11 ARM64 PowerShell 已完成固定响应 HTTP、冷重启与新目录恢复技术验收。原生 Linux x86-64 宿主和独立用户试用仍待验收，真实模型窗口继续暂停。[AMD64 验收](../devlogs/2026-W49.md#2026-12-01-linuxamd64-工作台技术验收) · [Windows ARM64 验收](../devlogs/2026-W50.md#windows-arm64-acceptance)
 
 范围与停止线见[交付专题](../features/user-workspace/local-persistent-workbench-delivery-v1.md)。工作台只面向回环地址上的内部开发者预览，使用既有本地 Session 和 SQLite。Prompt 与基本 Workflow 共用同一配置；旧开发入口、PostgreSQL 和生产门禁保持各自边界。
 
@@ -21,7 +21,7 @@ cp deploy/workbench-native.example.json var/workbench/platform.json
 
 `build` 记录当前 Git 提交（未提交修改附加 `-dirty`），构建正式 Web 和 `tmp/workbench-bin/radishmind-platform`，Go 使用 `GOPROXY=off`、`GOTOOLCHAIN=local`，不会自动下载依赖。Web 产物含工作台标记；普通开发构建不能直接交给工作台服务。`check` 检查配置、Web 产物、Python 版本 / `jsonschema` 与桥接脚本，不创建数据、不打开数据库、不启动工作进程、不调用模型。检查成功不能证明数据库或提供方可用。更新构建前先停工作台，构建后完整刷新浏览器；运行中替换 `dist` 会使旧页面继续请求已移除的哈希分块。
 
-样例的 Python 路径为相对配置目录的 `../../.venv/bin/python`。Windows 将其改为 `../../.venv/Scripts/python.exe`，入口改用 `pwsh ./start.ps1 workbench <动作> ...`；其余 Go 参数相同。PowerShell 包装脚本与 Windows 交叉编译是不同验证，当前未执行 PowerShell 运行验收。
+样例的 Python 路径为相对配置目录的 `../../.venv/bin/python`。Windows 将其改为 `../../.venv/Scripts/python.exe`，入口改用 `pwsh ./start.ps1 workbench <动作> ...`；其余 Go 参数相同。已在 Windows 11 ARM64 使用 PowerShell 7 实际验证此入口。[Windows ARM64 验收](../devlogs/2026-W50.md#windows-arm64-acceptance)
 
 `init` 只接受不存在的数据库，复用全部现有迁移，不创建用户、权限或演示应用。`serve` 在前台运行；默认打开 `http://127.0.0.1:4100`。Ctrl+C 停止 HTTP 和 Python 工作进程，等待命令退出后再操作数据。再次使用只执行 `serve`，不要重复 `init`。服务拒绝缺库、待迁移、未知 / 被修改的迁移记录及错误 Web 构建。
 

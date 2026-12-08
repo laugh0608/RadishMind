@@ -181,8 +181,18 @@ func secureDatabaseSidecars(databasePath string) error {
 	return nil
 }
 
+// FileURI encodes an absolute filesystem path for SQLite's disk-backed connections.
+func FileURI(absolutePath string) url.URL {
+	path := filepath.ToSlash(absolutePath)
+	if volume := filepath.VolumeName(absolutePath); len(volume) == 2 && volume[1] == ':' {
+		// SQLite expects a drive-qualified path in the URI's path, after an empty authority.
+		path = "/" + path
+	}
+	return url.URL{Scheme: "file", Path: path}
+}
+
 func databaseDSN(databasePath string, busyTimeout time.Duration) string {
-	databaseURL := url.URL{Scheme: "file", Path: filepath.ToSlash(databasePath)}
+	databaseURL := FileURI(databasePath)
 	query := databaseURL.Query()
 	query.Add("_pragma", "busy_timeout("+strconv.FormatInt(busyTimeout.Milliseconds(), 10)+")")
 	query.Add("_pragma", "foreign_keys(ON)")

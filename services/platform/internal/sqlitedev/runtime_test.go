@@ -16,7 +16,7 @@ import (
 
 func TestRuntimeCreatesMigratesReopensAndCloses(t *testing.T) {
 	ctx := context.Background()
-	databasePath := filepath.Join(t.TempDir(), "sqlite-dev", "radishmind.db")
+	databasePath := filepath.Join(t.TempDir(), "sqlite dev #1", "radishmind%20.db")
 	migrations := testMigrations()
 
 	first, err := Open(ctx, Options{DatabasePath: databasePath, BusyTimeout: 1200 * time.Millisecond, Migrations: migrations})

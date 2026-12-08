@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"net/url"
 	"os"
 	"path/filepath"
 
@@ -75,7 +74,7 @@ func openReadOnly(path string) (*sql.DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	location := url.URL{Scheme: "file", Path: filepath.ToSlash(absolute)}
+	location := sqlitedev.FileURI(absolute)
 	query := location.Query()
 	query.Set("mode", "ro")
 	query.Add("_pragma", "busy_timeout(5000)")

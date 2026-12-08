@@ -1,8 +1,8 @@
 # 本机持久工作台交付 v1
 
-更新时间：2026-12-01
+更新时间：2026-12-08
 
-状态：统一运行档、命令、Web 接线、Docker 资产及冷备份恢复已实现；2026-10-31 已完成 macOS 宿主机 Chrome 的首次使用、Prompt / Workflow、显式保存、冷重启和新目录恢复验收，并修复实际阻塞。`linux/arm64` Docker 构建 / 运行、挂载限制、冷重启及容器与宿主机备份迁移也已完成技术验收；`linux/amd64` 工作台已在 OrbStack 仿真环境通过固定响应 HTTP、容器冷重启和新目录恢复验收。Windows PowerShell、原生 x86-64 宿主与独立用户试用仍待验收，真实模型窗口继续暂停。[AMD64 验收证据](../../devlogs/2026-W49.md#2026-12-01-linuxamd64-工作台技术验收)
+状态：统一运行档、命令、Web 接线、Docker 资产及冷备份恢复已实现；2026-10-31 已完成 macOS 宿主机 Chrome 的首次使用、Prompt / Workflow、显式保存、冷重启和新目录恢复验收，并修复实际阻塞。`linux/arm64` Docker 构建 / 运行、挂载限制、冷重启及容器与宿主机备份迁移也已完成技术验收；`linux/amd64` 工作台已在 OrbStack 仿真环境通过固定响应 HTTP、容器冷重启和新目录恢复验收。Windows 11 ARM64 PowerShell 已通过固定响应 HTTP、冷重启和新目录恢复验收。原生 Linux x86-64 宿主与独立用户试用仍待验收，真实模型窗口继续暂停。[AMD64 验收证据](../../devlogs/2026-W49.md#2026-12-01-linuxamd64-工作台技术验收) · [Windows ARM64 验收证据](../../devlogs/2026-W50.md#windows-arm64-acceptance)
 
 主要归属：[User Workspace](../user-workspace.md)；协同身份、Workflow、Gateway 与平台运维。本专题“实施范围与验证安排”及“连续实施与完成依据”承载唯一交付工作包，实际证据按下文宿主机 / Docker / 独立用户范围分别判断；不将技术验收合称用户或真实模型验收，不另建平行任务卡。
 
@@ -25,7 +25,7 @@
 | 结果保留 | 已有 Session / Turn、Run 与显式 Result Artifact | 清楚说明哪些正文保留、何时显式保存、如何重读；不把运行元数据误当完整答案 |
 | 交付方式 | 现有 Compose 包含 Platform 与旧 Console，尚不等于正式 Web 的完整交付 | 宿主机与 Docker 采用同一个工作台运行档；容器构建和运行需实际验收，不将本机容器等同共享部署 |
 
-以上能力仍属于开发测试态。新入口、统一配置与运维实现已落地；宿主机、`linux/arm64` 容器以及 OrbStack 仿真中的 `linux/amd64` 容器已有实际运行证据。Windows PowerShell、原生 x86-64 宿主和独立用户证据仍待补齐。可执行接口见[工作台运行指南](../../platform/local-persistent-workbench-operations-v1.md)。
+以上能力仍属于开发测试态。新入口、统一配置与运维实现已落地；macOS 宿主机、`linux/arm64` 容器、OrbStack 仿真的 `linux/amd64` 容器与 Windows ARM64 PowerShell 已有实际运行证据。原生 Linux x86-64 宿主和独立用户证据仍待补齐。可执行接口见[工作台运行指南](../../platform/local-persistent-workbench-operations-v1.md)。
 
 ## 首轮交付范围
 
@@ -169,7 +169,7 @@
 | `upgrade` | 停服、验证当前库并成功备份后，显式复用既有迁移执行器；失败保留现场且不自动重新启动 |
 | `restore` | 校验备份并恢复至新的空目标目录；不覆盖现用目录，不自动启动、不重放历史输入 |
 
-宿主机默认数据入口为 `./start.sh workbench serve --config var/workbench/platform.json`，等价 PowerShell 由 `start.ps1` 提供。命令帮助和 Go 参数测试已补齐；PowerShell 入口尚未运行验收，不由 Windows 二进制交叉编译推定包装脚本可用。
+宿主机默认数据入口为 `./start.sh workbench serve --config var/workbench/platform.json`，等价 PowerShell 由 `start.ps1` 提供。命令帮助和 Go 参数测试已补齐。PowerShell 入口已在 Windows 11 ARM64 虚拟机中完成运行验收。[Windows ARM64 验收记录](../../devlogs/2026-W50.md#windows-arm64-acceptance)
 
 数据目录独占约束覆盖工作台服务、bootstrap、备份、升级和恢复，宿主机与容器不得绕过；正常退出释放，异常退出的锁处理必须核实实例已停止，不能只根据不同容器的 PID 判死。旧开发入口不可与工作台共用数据目录。
 
@@ -242,7 +242,7 @@
 - Go 服务分发工作台构建及公开配置；`contracts/workbench-public-config.schema.json` 为浏览器契约，`contracts/workbench-backup-manifest.schema.json` 为备份清单契约。Web 严格初始化后才加载消费者，配置失败、身份未初始化和真实空目录均不展示演示资源。
 - UI 复用既有认证、应用五阶段和 Workflow 组件，本轮仅增加首次初始化说明、运行模式 / 保留说明及已有草案创建动作，按 C 级直接实现；语义 token 与中英文案保持。宿主机中英桌面 / 窄屏代表页面已有证据，具体范围见下文。
 - 自动化覆盖空库注册不提权、停服后一次性初始化、重开后的 Session / 空目录、运行中数据操作拒绝、迁移冲突、备份校验、恢复配置加载及原数据保留。详细验证命令与结果见 [W44 周志](../../devlogs/2026-W44.md)。
-- 2026-10-31 宿主机浏览器与 `linux/arm64` Docker 的技术证据见下文，AMD64 补充验收另列。Windows PowerShell 和独立用户试用尚未验收。结构化固定响应和真实模型任务效果分别记录，本轮不关闭整体交付里程碑。
+- macOS 宿主机浏览器、`linux/arm64` Docker、仿真 `linux/amd64` Docker 和 Windows ARM64 PowerShell 的证据见下文。独立用户试用和真实模型任务效果继续待验收，整体交付里程碑仍开放。
 
 ## 宿主机验收结果（2026-10-31）
 
@@ -273,6 +273,10 @@
 使用当前提交的现有 Dockerfile 和 Compose，在 ARM64 OrbStack 中构建并执行 `linux/amd64` 镜像。容器报告 `x86_64`，以固定响应经正式 HTTP 建立 Prompt / Workflow、执行并显式保存结果。冷重启与新目录恢复可读回同一会话和结果，SQLite 一致性和外键核对通过。宿主机只发布工作台回环端口，固定响应服务留在隔离容器网络。[完整验收记录](../../devlogs/2026-W49.md#2026-12-01-linuxamd64-工作台技术验收)
 
 本批证据覆盖仿真容器、工作台 HTTP 和静态 Web 分发。原生 x86-64 宿主、浏览器交互及独立用户使用按各自窗口验收。
+
+## Windows ARM64 PowerShell 技术验收（2026-12-08）
+
+在 Windows 11 ARM64 虚拟机经 PowerShell 7 验证构建、空库初始化、正式 Web 静态分发、Prompt / Workflow 固定响应与显式保存、运行中拒绝备份、冷重启和新目录恢复。修正了 SQLite 将 Windows 盘符当作 URI authority 的问题。两条会话与两份结果均按原标识重读，固定响应调用数保持 2。Windows 浏览器交互另待验收。[完整验收记录](../../devlogs/2026-W50.md#windows-arm64-acceptance)
 
 ## 验收场景
 

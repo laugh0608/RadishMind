@@ -162,7 +162,7 @@
     {
       "id": "mind", "parent": null, "title": "RadishMind",
       "status": "部分交付", "stage": "内部开发者预览",
-      "note": "平台连接应用创建、受控运行、结果审查和回归验证。固定 Go 单 Agent 的正式工作台技术交付已验收。下一批技术工作为 Windows PowerShell 工作台验收，等待目标环境。",
+      "note": "平台连接应用创建、受控运行、结果审查和回归验证。固定 Go 单 Agent 与 Windows ARM64 工作台已完成固定响应技术验收。下一批本机交付技术验收等待原生 Linux x86-64 宿主。",
       "sources": [
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
         ["docs/radishmind-capability-matrix.md","RadishMind 能力矩阵"]
@@ -216,11 +216,12 @@
     },
     {
       "id": "wb-platform", "parent": "workbench", "title": "平台与独立用户验收",
-      "status": "待验证", "stage": "下一批：Windows PowerShell · 等待环境",
-      "note": "已有 macOS Chrome、ARM64 容器与仿真 AMD64 容器的技术证据。待 Windows 实机或虚拟机验证 Prompt / Workflow 的固定响应、保存及数据恢复。原生 Linux x86-64 待验，独立用户试用暂缓。",
+      "status": "待验证", "stage": "下一批：原生 Linux x86-64 · 等待环境",
+      "note": "已有 macOS Chrome、ARM64 容器、仿真 AMD64 容器和 Windows ARM64 PowerShell 的技术证据。Windows 已验证固定响应、显式保存、运行中备份拒绝、冷重启和新目录恢复。原生 Linux x86-64 待验，独立用户试用暂缓。",
       "sources": [
         ["docs/features/user-workspace/local-persistent-workbench-delivery-v1.md","本机持久工作台交付 v1"],
         ["docs/platform/local-persistent-workbench-operations-v1.md#宿主机准备与启动","本机持久工作台运行指南 v1"],
+        ["docs/devlogs/2026-W50.md#windows-arm64-acceptance","Windows ARM64 工作台验收记录"],
         ["docs/radishmind-current-focus.md#next-actions","当前推进焦点 · 接下来事项"]
       ],
       "upstream": {"wb-run":"本机入口与冷重启","wb-backup":"停服备份与新目录恢复"}

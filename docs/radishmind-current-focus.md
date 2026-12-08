@@ -1,6 +1,6 @@
 # RadishMind 当前推进焦点
 
-更新时间：2026-12-01（阶段 1 固定响应技术出口已验收，下一批技术工作为 Windows PowerShell 工作台验收）
+更新时间：2026-12-08（Windows ARM64 工作台已完成固定响应技术验收，原生 Linux x86-64 宿主待验）
 
 ## 文档职责
 
@@ -13,7 +13,7 @@
 - 2026-11-14 已停用 Pencil。单 Agent 已确认的六幅稿继续用于阶段 1，新 UI 任务按[代表设计协作模型](features/user-workspace/radishmind-family-ui-productization-v1.md#代表设计协作模型)评审。
 
 - **阶段 1 的正式 Web 单 Agent 技术交付已验收，当前停在真实单 Agent 价值复核的进入条件。** 阶段 0 四项退出条件已通过，正式采用冻结的 OpenHands SDK `1.59.0+radishmind.1` 作为固定 Go 单 Agent 的受限编码执行层。公开合同、范围与 A 级画板已获项目所有者确认。[阶段 0 结论](task-cards/development-task-probe-v1-plan.md#2026-11-25-sdk-接收确认与阶段-0-采用复评)
-- [本机持久工作台](features/user-workspace/local-persistent-workbench-delivery-v1.md)继续作为交付基座；宿主机、`linux/arm64` 容器和 OrbStack 仿真下的 `linux/amd64` 容器已有技术证据。Windows PowerShell 和原生 x86-64 宿主仍待验收，独立用户试用按要求暂不安排。
+- [本机持久工作台](features/user-workspace/local-persistent-workbench-delivery-v1.md)继续作为交付基座。macOS 宿主机、`linux/arm64` 容器、OrbStack 仿真的 `linux/amd64` 容器与 Windows 11 ARM64 PowerShell 已有技术证据。原生 Linux x86-64 宿主仍待验收，独立用户试用按要求暂不安排。
 - 成熟度保持**内部开发者预览**。本机交付、真实任务效果与按需共享 / 业务接入的顺序保持；跨版本回归审查仍为候选。真实模型试用继续暂停，固定响应执行需显式配置。
 
 <a id="next-actions"></a>
@@ -30,11 +30,13 @@
 
 <a id="接下来事项2026-11-25"></a>
 
-## 接下来事项（2026-12-01）
+## 接下来事项（2026-12-08）
 
-**下一批技术工作是 Windows PowerShell 本机工作台验收，等待可用的 Windows 实机或虚拟机。** 使用已有的 Go、Node.js / npm、Python 和 PowerShell，在隔离配置与数据目录中沿 `pwsh ./start.ps1 workbench` 验证 `build`、`check`、`init` 和 `serve`。核对配置与数据路径、本地会话和工作台锁；用合成账户和固定响应分别运行 Prompt 与 Workflow，显式保存各一份结果。
+**下一批本机交付技术工作是原生 Linux x86-64 宿主验收，等待可用环境。** 使用已有依赖和独立配置、数据目录，沿 `./start.sh workbench` 验证 `build`、`check`、`init`、`serve`，使用合成账户和固定响应分别运行 Prompt 与 Workflow，各显式保存一份结果。
 
-验收需确认运行中拒绝备份、正常停服并释放进程和锁，冷重启后按原标识重读，再停服备份并恢复到新目录，确认原会话与两份结果一致。记录目标环境、命令和脱敏结果，只对实际复现的 Windows 兼容性问题修正并复验。[工作台运行指南](platform/local-persistent-workbench-operations-v1.md#宿主机准备与启动)
+验收需确认运行中拒绝备份、正常停服并释放进程和锁，冷重启后按原标识重读，再停服备份并恢复到新目录，确认原会话与两份结果一致。记录目标环境、命令和脱敏结果。[工作台运行指南](platform/local-persistent-workbench-operations-v1.md#宿主机准备与启动)
+
+Windows 11 ARM64 的 `pwsh ./start.ps1 workbench` 已验证上述技术链和正式 Web 静态分发。修复了 SQLite 盘符 URI 导致的初始化失败。[Windows ARM64 验收记录](devlogs/2026-W50.md#windows-arm64-acceptance)
 
 工作台已接入公开合同的 16 个路由，包括尝试事件分页、临时候选预览和显式保存。隔离测试覆盖断线重读、序号断档、撤权、终止未确认、快照缺失或过期、摘要变化、幂等保存与重启后精确重读。执行仍需显式配置。[公开 HTTP 合同](contracts/development-task-delivery-v1.md#公开-http-面)
 
@@ -54,7 +56,8 @@
 
 | 顺位 | 目标 | 完成或进入条件 |
 | --- | --- | --- |
-| 下一批技术验收 | Windows PowerShell 本机工作台 | Windows 实机或虚拟机可用后，验证固定响应运行、显式保存、冷重启与新目录恢复 |
+| 下一批技术验收 | 原生 Linux x86-64 本机工作台 | 目标宿主可用后，验证固定响应运行、显式保存、冷重启与新目录恢复 |
+| 已完成技术验收 | Windows 11 ARM64 PowerShell 本机工作台 | 固定响应、显式保存、并发备份拒绝、冷重启与新目录恢复已验证 |
 | 交付待办，暂缓 | 本机持久工作台独立使用 | 后续按指南验证独立用户首次与持续使用 |
 | 已完成 | 受控软件开发团队阶段 0 | 四项退出条件复评通过，冻结 SDK 在已确认的范围正式采用 |
 | 已完成 | 阶段 1 单 Agent 隔离开发交付 | 固定响应技术出口已通过正式工作台验收，覆盖确认、运行中取消、审阅、保存、导出和冷重启重读 |
