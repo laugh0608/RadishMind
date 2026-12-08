@@ -79,42 +79,44 @@ export function DevelopmentPackageLinks({ api, scope, onDenied }: { api: Develop
   const { m, date, status } = useDevelopmentMessages();
   const [page, setPage] = useState<Contract["artifact_page"]>();
   const [error, setError] = useState<unknown>();
-  const [pending, setPending] = useState(false);
-  const [read, setRead] = useState(0);
+  const [pending, setPending] = useState(true);
+  const [request, setRequest] = useState({ cursor: "" });
   useEffect(() => {
     let current = true;
-    void api.artifacts().then(items => { if (current) setPage(items); }).catch(failure => {
+    void api.artifacts(request.cursor).then(next => {
       if (!current) return;
-      if (accessLost(failure)) onDenied?.();
-      else setError(failure);
-    });
+      setPage(previous => {
+        if (!request.cursor || !previous) return next;
+        const existing = new Set(previous.artifacts.map(item => item.artifact_id));
+        return { ...next, artifacts: [...previous.artifacts, ...next.artifacts.filter(item => !existing.has(item.artifact_id))] };
+      });
+    }).catch(failure => {
+      if (!current) return;
+      if (accessLost(failure)) {
+        setPage(undefined);
+        onDenied?.();
+      } else setError(failure);
+    }).finally(() => { if (current) setPending(false); });
     return () => { current = false; };
-  }, [api, read]);
-  async function more() {
-    if (!page?.has_more || pending) return;
+  }, [api, request]);
+  function load(cursor: string) {
     setPending(true);
     setError(undefined);
-    try {
-      const next = await api.artifacts(page.next_cursor);
-      const existing = new Set(page.artifacts.map(item => item.artifact_id));
-      setPage({ ...next, artifacts: [...page.artifacts, ...next.artifacts.filter(item => !existing.has(item.artifact_id))] });
-    } catch (failure) {
-      if (accessLost(failure)) { setPage(undefined); onDenied?.(); }
-      else setError(failure);
-    } finally { setPending(false); }
+    setRequest({ cursor });
   }
   if (!page && error === undefined && !onDenied) return null;
   return <section aria-label={m.savedPackages} className="dev-task-package-list">
     <h2>{m.savedPackages}</h2>
-    {error !== undefined && <><Failure error={error} /><button type="button" onClick={() => {
-      setError(undefined); setRead(value => value + 1);
-    }}>{m.retry}</button></>}
+    {error !== undefined && <Failure error={error} />}
     {!page && error === undefined && <p role="status">{m.load}</p>}
     {page?.artifacts.length === 0 && <p>{m.emptyArtifacts}</p>}
     {page && page.artifacts.length > 0 && <ul className="dev-task-list">{page.artifacts.map(item => <li key={item.artifact_id}>
       <a href={developmentHref(scope.workspace_id, scope.application_id, { artifactId: item.artifact_id })}>{item.artifact_id}</a>
       <span>{status(item.verification_state)} · {date(item.saved_at_ms)}</span>
     </li>)}</ul>}
-    {page?.has_more && <button type="button" disabled={pending} onClick={() => void more()}>{m.loadMore}</button>}
+    {(error !== undefined || page?.has_more) && <button type="button" disabled={pending}
+      onClick={() => load(error !== undefined ? request.cursor : page?.next_cursor ?? "")}>
+      {error !== undefined ? m.retryLoad : m.loadMore}
+    </button>}
   </section>;
 }
