@@ -116,7 +116,7 @@ function SaveDialog({ preview, close, onSave }: { preview: Preview; close: () =>
 }
 
 type DiffLine = { position: number; text: string; kind: "context" | "removed" | "added" };
-function compactDiff(base: string, candidate: string): DiffLine[] {
+function compactDiff(base: string, candidate: string): DiffLine[] | null {
   const oldLines = base.split("\n");
   const newLines = candidate.split("\n");
   let start = 0;
@@ -124,12 +124,14 @@ function compactDiff(base: string, candidate: string): DiffLine[] {
   let newEnd = newLines.length;
   while (start < oldEnd && start < newEnd && oldLines[start] === newLines[start]) start += 1;
   while (oldEnd > start && newEnd > start && oldLines[oldEnd - 1] === newLines[newEnd - 1]) { oldEnd -= 1; newEnd -= 1; }
+  const maxChangedLinesPerSide = 16;
+  if (oldEnd - start > maxChangedLinesPerSide || newEnd - start > maxChangedLinesPerSide) return null;
   const lines = (items: string[], from: number, to: number, kind: DiffLine["kind"]) =>
     items.slice(from, to).map((text, index) => ({ text, position: from + index + 1, kind }));
   return [
     ...lines(oldLines, Math.max(0, start - 2), start, "context"),
-    ...lines(oldLines, start, Math.min(oldEnd, start + 16), "removed"),
-    ...lines(newLines, start, Math.min(newEnd, start + 16), "added"),
+    ...lines(oldLines, start, oldEnd, "removed"),
+    ...lines(newLines, start, newEnd, "added"),
     ...lines(newLines, newEnd, newEnd + 2, "context"),
   ];
 }
@@ -148,12 +150,12 @@ function CandidateContent({ bundle }: { bundle: Bundle }) {
     <label className="dev-task-file">{m.openCode}
       <select value={filePath} onChange={event => setFilePath(event.target.value)}>{bundle.files.map(item => <option key={item.path}>{item.path}</option>)}</select>
     </label>
-    {differences.length ? <div className="dev-task-code" tabIndex={0} aria-label={filePath}>
+    {differences === null ? <p className="dev-task-notice">{m.diffExceedsPreview}</p> : differences.length ? <div className="dev-task-code" tabIndex={0} aria-label={filePath}>
       {differences.map((line, i) => <div className={"dev-task-diff-" + line.kind} key={i}><span>{line.position}</span>
         <span>{line.kind === "added" ? "+" : line.kind === "removed" ? "−" : " "}</span><code>{line.text}</code></div>)}
     </div> : <p>{m.noDiff}</p>}
+    {bundle.patch && <details open={differences === null}><summary>{m.patch}</summary><pre className="dev-task-pre" tabIndex={0}>{bundle.patch}</pre></details>}
     {file && <details><summary>{m.openCode} · {file.path}</summary><pre className="dev-task-pre" tabIndex={0}>{file.candidate}</pre></details>}
-    {bundle.patch && <details><summary>{m.patch}</summary><pre className="dev-task-pre" tabIndex={0}>{bundle.patch}</pre></details>}
     <div className="dev-task-heading dev-task-evidence"><h2>{m.evidence}</h2>
       <span className="dev-task-tag" data-tone={bundle.verification_state === "command_passed" ? "good" : "warning"}>
         {status(bundle.verification_state)}
