@@ -1,6 +1,7 @@
 import type {
   GatewayProviderAttemptCostSummary,
   GatewayProviderAttemptPlan,
+  GatewayProviderAttemptRecord,
   GatewayRequestHistoryDetail,
 } from "./modelGatewayRequestHistoryConsumer.ts";
 
@@ -23,6 +24,14 @@ type GatewayFallbackExplanation = {
   reason: FallbackReason;
   target?: GatewayProviderAttemptPlan["targets"][number];
 };
+
+type DispatchEvidence = "notDispatched" | "responseRecorded" | "dispatchUnconfirmed";
+
+type GatewayRequestTraceStep =
+  | { kind: "plan"; plan: GatewayProviderAttemptPlan }
+  | { kind: "primary" | "backup"; attempt: GatewayProviderAttemptRecord; dispatch: DispatchEvidence }
+  | { kind: "fallback"; explanation: GatewayFallbackExplanation }
+  | { kind: "result"; status: GatewayRequestHistoryDetail["status"]; completedAt: string };
 
 export function explainGatewayFallback(detail: GatewayRequestHistoryDetail): GatewayFallbackExplanation | null {
   const plan = detail.attemptPlan;
@@ -56,4 +65,28 @@ export function explainGatewayFallback(detail: GatewayRequestHistoryDetail): Gat
 
 export function knownGatewayAttemptCost(summary: GatewayProviderAttemptCostSummary | null): number | null {
   return summary && summary.estimatedAttemptCount > 0 ? summary.knownCostMicros : null;
+}
+
+export function gatewayRequestTrace(detail: GatewayRequestHistoryDetail): GatewayRequestTraceStep[] {
+  const plan = detail.attemptPlan;
+  const explanation = explainGatewayFallback(detail);
+  if (!plan || !explanation) return [];
+
+  const [primary, backup] = detail.providerAttempts;
+  const steps: GatewayRequestTraceStep[] = [{ kind: "plan", plan }];
+  if (primary) steps.push({ kind: "primary", attempt: primary, dispatch: attemptDispatchEvidence(primary) });
+  steps.push({ kind: "fallback", explanation });
+  if (backup) steps.push({ kind: "backup", attempt: backup, dispatch: attemptDispatchEvidence(backup) });
+  steps.push({ kind: "result", status: detail.status, completedAt: detail.completedAt });
+  return steps;
+}
+
+function attemptDispatchEvidence(attempt: GatewayProviderAttemptRecord): DispatchEvidence {
+  if (attempt.status === "quota_rejected" || attempt.costEstimate.reason === "provider_not_attempted") return "notDispatched";
+  // The start record is written before calling the provider. It does not prove delivery.
+  if (attempt.status === "succeeded" || attempt.failure?.providerResponseStarted ||
+      attempt.failure?.httpStatusClass || attempt.usageAvailability === "reported") {
+    return "responseRecorded";
+  }
+  return "dispatchUnconfirmed";
 }

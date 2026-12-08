@@ -179,6 +179,7 @@ v1 声明 dev/test 默认保留 14 天、每 scope 最多 50,000 条，但请求
 - 列表显示 route/protocol、provider/profile/model、status、usage availability；`reported` 时同时显示 source 和 input / output / total tokens，并继续显示 total duration、provider duration、started time 和 failure boundary。
 - 详情显示 caller references、selection source、timing breakdown、reported usage、稳定 failure、request / audit ref、store mode 和 stale_started；不展示原始 payload。
 - 开发测试态的 v3 请求详情按冻结备用计划和已记录的尝试解释单次路由，展示各尝试的上游模型，并区分成本未知与成本估算为零。切换请求时只呈现当前选择的详情，响应标识须与请求目标一致。[单次路由解释](gateway-routing-decision-explanation-attempt-trace-v1.md#2026-12-01-首批单次请求解释)
+- 同一 v3 详情可展开历史轨迹，逐步查看已保存的计划、尝试、回退依据与结果。派发证据缺口保留为未确认，旧版记录保留请求摘要。[历史轨迹首批](gateway-routing-decision-explanation-attempt-trace-v1.md#historical-request-trace)
 - offline source 零请求并明确 `offline evidence`；dev/test source 只读取新资源族。disabled、scope denied、空列表、filter/cursor invalid、store unavailable 分别呈现。
 - 现有离线 quota/cost、Workflow trace 和 audit correlation 继续作为背景 evidence，不与真实 Gateway request list 合并或充当 fallback。
 - 新 panel 必须保持独立 lazy chunk，并受现有 Vite build 包体预算约束。

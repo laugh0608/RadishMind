@@ -9,7 +9,7 @@ import {
   readGatewayRequestHistoryDetail,
   type ModelGatewayRequestHistoryConfig,
 } from "../src/features/control-plane-read/modelGatewayRequestHistoryConsumer.ts";
-import { explainGatewayFallback, knownGatewayAttemptCost } from "../src/features/control-plane-read/modelGatewayRequestRouteExplanation.ts";
+import { explainGatewayFallback, gatewayRequestTrace, knownGatewayAttemptCost } from "../src/features/control-plane-read/modelGatewayRequestRouteExplanation.ts";
 
 const offline: ModelGatewayRequestHistoryConfig = {
   mode: "offline",
@@ -159,6 +159,7 @@ test("Gateway request history maps sanitized detail and usage availability", asy
     assert.equal(detail.providerRouteGeneration, 3);
     assert.equal(detail.schemaVersion, "gateway_request_record.v2");
     assert.equal(explainGatewayFallback(detail), null);
+    assert.deepEqual(gatewayRequestTrace(detail), []);
     assert.equal(detail.costEstimate.estimatedCostMicros, 17);
     assert.equal(detail.costEstimate.pricingPolicyVersion, 3);
   } finally {
@@ -251,6 +252,42 @@ test("Gateway fallback explanation distinguishes recorded choices from absent at
     assert.equal(reason({ status: "canceled", providerAttempts: [primary, noDispatch] }), "backupCanceledBeforeDispatch");
     assert.equal(reason({ status: "failed", providerAttempts: [primary, { ...backup, status: "outcome_unknown" }] }), "backupResultUnknown");
     assert.equal(reason({ providerAttempts: [{ ...primary, failure: null }, backup] }), "backupAttemptRecorded");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Gateway historical trace preserves attempt order and requires evidence for provider dispatch", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => jsonResponse({
+    request_id: "request_trace_v3",
+    ...historyEnvelopeScope(),
+    request: v3DetailDocument(),
+    failure_code: null,
+    failure_summary: "",
+    audit_ref: "audit_trace_v3",
+  });
+  try {
+    const detail = await readGatewayRequestHistoryDetail(live, "request_gateway_v3");
+    const [primary, backup] = detail.providerAttempts;
+    const steps = gatewayRequestTrace(detail);
+    assert.deepEqual(steps.map(step => step.kind), ["plan", "primary", "fallback", "backup", "result"]);
+    const [plan, primaryStep, fallback, backupStep] = steps;
+    assert.ok(plan?.kind === "plan" && primaryStep?.kind === "primary" && fallback?.kind === "fallback" && backupStep?.kind === "backup");
+    assert.equal(plan.plan.targets[0]?.attemptId, primaryStep.attempt.attemptId);
+    assert.equal(fallback.explanation.reason, "primaryFailureAllowedFallback");
+    assert.equal(primaryStep.dispatch, "responseRecorded");
+    assert.equal(backupStep.dispatch, "responseRecorded");
+
+    const running = gatewayRequestTrace({ ...detail, status: "started", attemptPhase: "primary_running",
+      completedAt: "", providerAttempts: [{ ...primary, status: "running", completedAt: "", failure: null }] });
+    assert.ok(running[1]?.kind === "primary");
+    assert.equal(running[1].dispatch, "dispatchUnconfirmed");
+    assert.deepEqual(running.map(step => step.kind), ["plan", "primary", "fallback", "result"]);
+
+    const blocked = gatewayRequestTrace({ ...detail, providerAttempts: [primary, { ...backup, status: "quota_rejected" }] });
+    assert.ok(blocked[3]?.kind === "backup");
+    assert.equal(blocked[3].dispatch, "notDispatched");
   } finally {
     globalThis.fetch = originalFetch;
   }

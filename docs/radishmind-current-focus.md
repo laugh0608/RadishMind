@@ -1,6 +1,6 @@
 # RadishMind 当前推进焦点
 
-更新时间：2026-12-08（下一开发阶段为有限真实单 Agent 价值复核，等待获准模型窗口）
+更新时间：2026-12-08（Gateway 历史请求只读轨迹首批已交付，真实单 Agent 价值复核等待模型窗口）
 
 ## 文档职责
 
@@ -32,7 +32,9 @@
 
 ## 接下来事项（2026-12-08）
 
-**下一开发阶段是有限真实单 Agent 价值复核，当前等待获准模型窗口。** 窗口恢复后，先用可信宿主的 `ConnectDevelopmentNativeHTTP` 核对一个精确提供方和模型的非流式工具往返、实报用量和派发前完整输入上界。资格核对通过后，确认真实任务接线，以现有合成三文件 Go 任务为首个样本，记录完成质量、人工干预、失败与成本，据此决定继续、修正或暂缓团队建设。[价值复核点](features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md#single-agent-value-review)
+**所有者选定的 Gateway 历史请求只读轨迹首批已交付。** 在原请求详情按顺序查看当次路由计划、主备尝试、回退依据与请求结果，明确旧记录和派发证据缺口。进一步扩展按实际审查需要确认。[历史轨迹首批](features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md#historical-request-trace)
+
+受控开发的有限真实单 Agent 价值复核等待获准模型窗口。窗口恢复后，先用可信宿主的 `ConnectDevelopmentNativeHTTP` 核对一个精确提供方和模型的非流式工具往返、实报用量和派发前完整输入上界。资格核对通过后，确认真实任务接线，以现有合成三文件 Go 任务为首个样本，记录质量、干预、失败与成本，据此决定团队投入。[价值复核点](features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md#single-agent-value-review)
 
 原生 Linux x86-64 宿主当前无可用环境，列为待环境的本机兼容性验收。环境可用后，沿 `./start.sh workbench` 验证构建、初始化、Prompt / Workflow 固定响应与显式保存、运行中拒绝备份、停服、冷重启和新目录恢复。[工作台运行指南](platform/local-persistent-workbench-operations-v1.md#宿主机准备与启动)
 
@@ -54,7 +56,8 @@ Windows 11 ARM64 的 `pwsh ./start.ps1 workbench` 已验证同一技术链和正
 
 | 顺位 | 目标 | 完成或进入条件 |
 | --- | --- | --- |
-| 下一开发阶段，待授权 | 真实单 Agent 价值复核 | 恢复获准模型窗口，核对精确模型资格和完整输入上界，再记录有限任务的质量、干预、失败与成本 |
+| 已交付 | Gateway 历史请求只读轨迹首批 | 现有详情可逐步查看已记录的 v3 计划、尝试、回退依据和结果 |
+| 下一受控开发阶段，待模型窗口 | 真实单 Agent 价值复核 | 恢复获准模型窗口，核对精确模型资格和完整输入上界，再记录有限任务的质量、干预、失败与成本 |
 | 兼容性验收，待环境 | 原生 Linux x86-64 本机工作台 | 目标宿主可用后，验证固定响应运行、显式保存、冷重启与新目录恢复 |
 | 已完成技术验收 | Windows 11 ARM64 PowerShell 本机工作台 | 固定响应、显式保存、并发备份拒绝、冷重启与新目录恢复已验证 |
 | 交付待办，暂缓 | 本机持久工作台独立使用 | 后续按指南验证独立用户首次与持续使用 |
@@ -66,7 +69,7 @@ Windows 11 ARM64 的 `pwsh ./start.ps1 workbench` 已验证同一技术链和正
 
 外部条件提前齐备时可以明确重排下一窗口；不自动并行开多条主线。真实故障与安全问题优先处理，具体条件见[路线图](radishmind-roadmap.md#后续开发方向2026-10-26)。
 
-模型窗口暂停期间，既有 Gateway 请求详情已交付单次路由解释。范围为冻结备用目标、已记录的上游模型、回退或停止原因与估算覆盖。开发运行详情的扩展、完整历史回放和策略优化留待具体需求；应用观测仍为 `no_entry`。[Gateway 功能专题](features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md#2026-12-01-首批单次请求解释)
+开发运行详情扩展、基于完整事件源的回放和策略优化留待具体需求。应用观测仍为 `no_entry`。[Gateway 功能专题](features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md#历史轨迹回放与使用边界)
 
 ## 已完成范围与剩余边界
 

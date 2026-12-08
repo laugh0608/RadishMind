@@ -74,6 +74,26 @@ export const requestHistory = {
   "attemptId": "尝试标识",
   "configuredProfile": "指定配置档",
   "upstreamModel": "上游模型",
+  "trace": {
+    "title": "历史轨迹",
+    "previous": "上一步",
+    "next": "下一步",
+    "position": "第 {{current}} / {{total}} 步",
+    "noAttemptRecorded": "当前记录中没有提供方尝试。",
+    "attemptRecorded": "尝试登记时间",
+    "steps": {
+      "plan": "当次路由计划",
+      "primary": "主尝试记录",
+      "fallback": "回退依据",
+      "backup": "备用尝试记录",
+      "result": "请求结果"
+    },
+    "dispatch": {
+      "notDispatched": "记录显示未向提供方派发。",
+      "responseRecorded": "有提供方响应证据。",
+      "dispatchUnconfirmed": "现有证据无法确认是否向提供方派发。"
+    }
+  },
   "plannedBackup": "计划中的备用目标为 {{provider}} / {{model}}。",
   "fallbackExplanation": {
     "noBackup": "当次路由计划没有备用目标。",
@@ -95,7 +115,7 @@ export const requestHistory = {
   "cost": "成本",
   "failure": "失败",
   "completed": "已完成",
-  "legacyBoundary": "此 v1/v2 记录按一次历史尝试展示，不补造提供方尝试 v3 字段。",
+  "legacyBoundary": "此 v1/v2 记录只保留请求摘要，缺少可供逐步查看的尝试轨迹。",
   "privacyBoundary": "金额仅为请求级开发 / 测试估算，不是提供方账单或计费写入。历史记录不会重新计算。原始输入、输出、凭据、端点与提供方响应封装均不保存或暴露。",
   "applicationUnavailable": "应用不可用",
   "unavailable": "不可用",

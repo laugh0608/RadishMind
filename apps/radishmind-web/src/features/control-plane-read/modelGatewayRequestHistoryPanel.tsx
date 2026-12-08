@@ -18,6 +18,7 @@ import {
   type GatewayRequestHistorySummary,
 } from "./modelGatewayRequestHistoryConsumer.ts";
 import { explainGatewayFallback, knownGatewayAttemptCost } from "./modelGatewayRequestRouteExplanation.ts";
+import { GatewayRequestTrace } from "./GatewayRequestTrace.tsx";
 import { MODEL_GATEWAY_REQUEST_REVIEW_EVENT, type ModelGatewayRequestReviewEventDetail } from "./modelGatewayPlaygroundEvents.ts";
 
 const baseConfig = readModelGatewayRequestHistoryConfig();
@@ -346,6 +347,7 @@ function GatewayRequestDetail({ detail }: { detail: GatewayRequestHistoryDetail 
             {fallback.target && <>{t($ => $.requestHistory.plannedBackup, { provider: fallback.target.providerId, model: fallback.target.upstreamModel })}{" "}</>}
             {t($ => $.requestHistory.fallbackExplanation[fallback.reason])}
           </p>
+          <GatewayRequestTrace key={`${detail.requestId}:${detail.recordVersion}`} detail={detail} />
           <div className="gateway-request-attempt-list">
             {detail.providerAttempts.map((attempt) => (
               <article key={attempt.attemptId} data-status={attempt.status}>

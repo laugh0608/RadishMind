@@ -157,12 +157,12 @@
   <!-- 节点只登记一次归属和直接上游。sources 中的路径相对仓库根目录。 -->
   <script type="application/json" id="map-data">
 {
-  "focus": "value",
+  "focus": "trace",
   "nodes": [
     {
       "id": "mind", "parent": null, "title": "RadishMind",
       "status": "部分交付", "stage": "内部开发者预览",
-      "note": "平台连接应用创建、受控运行、结果审查和回归验证。固定 Go 单 Agent 与 Windows ARM64 工作台已完成固定响应技术验收。下一开发阶段为有限真实单 Agent 价值复核，等待获准模型窗口。",
+      "note": "平台连接应用创建、受控运行、结果审查和回归验证。Gateway 历史请求只读轨迹首批已交付。受控开发等待有限真实单 Agent 价值复核的获准模型窗口。",
       "sources": [
         ["docs/radishmind-current-focus.md","RadishMind 当前推进焦点"],
         ["docs/radishmind-capability-matrix.md","RadishMind 能力矩阵"]
@@ -508,10 +508,10 @@
     },
     {
       "id": "trace", "parent": "gateway", "title": "路由决策解释",
-      "status": "部分交付", "stage": "请求详情 · 单次路由解释",
-      "note": "从脱敏请求详情解释计划备用、实际尝试、已记录原因和估算覆盖。开发运行详情扩展和历史轨迹回放仍按需评审。",
+      "status": "部分交付", "stage": "请求详情 · 单次解释与历史轨迹首批",
+      "note": "从脱敏请求详情解释计划备用、实际尝试、已记录原因和估算覆盖。现有 v3 记录可逐步查看，旧记录和派发证据缺口明确提示。开发运行详情与完整事件回放按需评审。",
       "sources": [
-        ["docs/features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md","Gateway 路由决策解释与尝试轨迹 v1"]
+        ["docs/features/gateway/gateway-routing-decision-explanation-attempt-trace-v1.md#historical-request-trace","Gateway 历史请求只读轨迹首批"]
       ],
       "upstream": {"history":"脱敏请求事实","selection":"路由依据"}
     },

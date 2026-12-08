@@ -74,6 +74,26 @@ export const requestHistory = {
   "attemptId": "Attempt ID",
   "configuredProfile": "Configured profile",
   "upstreamModel": "Upstream model",
+  "trace": {
+    "title": "Historical trace",
+    "previous": "Previous step",
+    "next": "Next step",
+    "position": "Step {{current}} of {{total}}",
+    "noAttemptRecorded": "This request has no recorded provider attempts.",
+    "attemptRecorded": "Attempt recorded at",
+    "steps": {
+      "plan": "Recorded route plan",
+      "primary": "Primary attempt record",
+      "fallback": "Fallback evidence",
+      "backup": "Backup attempt record",
+      "result": "Request result"
+    },
+    "dispatch": {
+      "notDispatched": "The record shows no dispatch to the provider.",
+      "responseRecorded": "The record contains evidence of a provider response.",
+      "dispatchUnconfirmed": "The record cannot confirm dispatch to the provider."
+    }
+  },
   "plannedBackup": "Planned backup: {{provider}} / {{model}}.",
   "fallbackExplanation": {
     "noBackup": "This route plan has no backup target.",
@@ -95,7 +115,7 @@ export const requestHistory = {
   "cost": "Cost",
   "failure": "Failure",
   "completed": "Completed",
-  "legacyBoundary": "This v1/v2 record is projected as one historical attempt. No Provider Attempt v3 fields are fabricated.",
+  "legacyBoundary": "This v1/v2 record contains a request summary. A step-by-step attempt trace is unavailable.",
   "privacyBoundary": "The amount is a request-local development/test estimate, not a Provider invoice or billing write. Historical records are never recalculated. Raw input, output, credentials, endpoints, and provider envelopes are not retained or exposed.",
   "applicationUnavailable": "application unavailable",
   "unavailable": "unavailable",

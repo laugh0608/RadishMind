@@ -3220,6 +3220,53 @@ h4 {
   margin: 0;
 }
 
+.gateway-request-trace {
+  padding: var(--rd-space-3);
+  border: 1px solid var(--rm-border-soft);
+  border-radius: var(--rm-radius-md);
+  background: var(--rm-bg-surface);
+}
+
+.gateway-request-trace > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.gateway-request-trace-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rd-space-2);
+  margin-block: var(--rd-space-2);
+}
+
+.gateway-request-trace-controls > button {
+  min-height: var(--rd-space-6);
+  padding-inline: var(--rd-space-2);
+  border: 1px solid var(--rm-border-strong);
+  border-radius: var(--rm-radius-sm);
+  background: var(--rm-bg-surface);
+  color: var(--rm-text-primary);
+}
+
+.gateway-request-trace-controls > button:focus-visible {
+  outline: 2px solid var(--rm-focus-ring);
+  outline-offset: 2px;
+}
+
+.gateway-request-trace-controls > button:disabled {
+  color: var(--rm-text-muted);
+}
+
+.gateway-request-trace-step {
+  display: grid;
+  gap: var(--rd-space-1);
+}
+
+.gateway-request-trace-step > ul {
+  margin: 0;
+  padding-inline-start: var(--rd-space-5);
+}
+
 .gateway-request-attempt-list {
   display: grid;
   gap: 10px;

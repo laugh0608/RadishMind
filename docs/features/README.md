@@ -1,6 +1,6 @@
 # RadishMind 功能设计文档入口
 
-更新时间：2026-11-25
+更新时间：2026-12-08
 
 ## 文档目的
 
@@ -10,9 +10,9 @@
 
 ## 当前目标
 
-受控开发已进入正式 Web 单 Agent 技术交付。阶段 0 的冻结 SDK 采用依据见[集中任务卡](../task-cards/development-task-probe-v1-plan.md#2026-11-25-sdk-接收确认与阶段-0-采用复评)。阶段 1 的目标与验收见[实施与评测子专题](workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md#阶段-1单-agent-隔离开发交付)，近期工作见[当前推进焦点](../radishmind-current-focus.md#next-actions)。
+正式 Web 单 Agent 固定响应技术交付已验收，真实任务价值复核等待模型窗口。阶段 0 的冻结 SDK 采用依据见[集中任务卡](../task-cards/development-task-probe-v1-plan.md#2026-11-25-sdk-接收确认与阶段-0-采用复评)。阶段 1 的目标与验收见[实施与评测子专题](workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md#阶段-1单-agent-隔离开发交付)，近期工作见[当前推进焦点](../radishmind-current-focus.md#next-actions)。
 
-[本机持久工作台](user-workspace/local-persistent-workbench-delivery-v1.md)是交付基座；技术证据、独立用户及未验平台按该专题分别记录。真实模型继续暂停；既有完成专题不由本次导航整理派生续批。未来 Gateway 解释与尝试轨迹随受控开发阶段 1 统筹，应用运行观测保持 `no_entry`。
+[本机持久工作台](user-workspace/local-persistent-workbench-delivery-v1.md)是交付基座，技术证据、独立用户及未验平台按该专题分别记录。[Gateway 请求详情](gateway/gateway-routing-decision-explanation-attempt-trace-v1.md#historical-request-trace)已交付单次解释和历史轨迹首批。应用运行观测保持 `no_entry`。
 
 ## 专题分层
 
