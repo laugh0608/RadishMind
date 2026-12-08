@@ -7,10 +7,10 @@ export type AttemptRecord = {
   attempt?: Attempt; events: AttemptEvent[]; cursor: number; eventVersion: number; readAt?: number;
 };
 
-export function useAttemptRecord(api: DevelopmentAPI, taskId: string, attemptId: string, onDenied: RejectAccess, onEnded: () => void) {
+export function useAttemptRecord(api: DevelopmentAPI, taskId: string, attemptId: string, onDenied: RejectAccess, refreshTask: () => Promise<unknown>) {
   const latest = useRef<AttemptRecord>({ events: [], cursor: 0, eventVersion: 0 });
-  const listeners = useRef({ onDenied, onEnded });
-  useEffect(() => { listeners.current = { onDenied, onEnded }; }, [onDenied, onEnded]);
+  const listeners = useRef({ onDenied, refreshTask });
+  useEffect(() => { listeners.current = { onDenied, refreshTask }; }, [onDenied, refreshTask]);
   const [record, setRecord] = useState(latest.current);
   const [failure, setFailure] = useState<unknown>();
   const refreshRef = useRef<() => void>(() => {});
@@ -21,6 +21,7 @@ export function useAttemptRecord(api: DevelopmentAPI, taskId: string, attemptId:
     let inFlight = false;
     let again = false;
     let denied = false;
+    let completionRefreshed = false;
     const canRead = () => current && !denied && !document.hidden && navigator.onLine;
     const stopTimer = () => window.clearTimeout(timer);
     async function read() {
@@ -51,10 +52,11 @@ export function useAttemptRecord(api: DevelopmentAPI, taskId: string, attemptId:
           latest.current = next;
           setRecord(next);
         } while (page.has_more);
-        setFailure(undefined);
-        if (attempt.resource_check_status === "confirmed" && previous.attempt?.resource_check_status !== "confirmed") {
-          listeners.current.onEnded();
+        if (attempt.resource_check_status === "confirmed" && !completionRefreshed) {
+          await listeners.current.refreshTask();
+          completionRefreshed = true;
         }
+        if (current) setFailure(undefined);
       } catch (error) {
         if (!current) return;
         caught = error;
@@ -66,7 +68,7 @@ export function useAttemptRecord(api: DevelopmentAPI, taskId: string, attemptId:
         inFlight = false;
         if (canRead()) {
           if (again) { again = false; timer = window.setTimeout(read, 0); }
-          else if (latest.current.attempt?.resource_check_status !== "confirmed" || caught !== undefined) timer = window.setTimeout(read, 2000);
+          else if (!completionRefreshed || caught !== undefined) timer = window.setTimeout(read, 2000);
         }
       }
     }

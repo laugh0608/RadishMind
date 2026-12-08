@@ -52,20 +52,23 @@ function TaskWorkspace({ initial, api, deny, scope, capabilities }: {
   const operation = useRef(false);
   const { task_id: taskId, attempt_id: attemptId } = detail.task;
 
+  async function readLatestTask() {
+    const latest = await api.task(taskId);
+    setDetail(previous => latest.task.record_version >= previous.task.record_version
+      && (!previous.task.attempt_id || latest.task.attempt_id === previous.task.attempt_id) ? latest : previous);
+    setPreparation(previous => previous?.task_version === latest.task.record_version && previous.plan.plan_digest === latest.plan.plan_digest
+      && !latest.task.attempt_id ? previous : undefined);
+    return latest;
+  }
+
   async function refreshTask() {
-    try {
-      const latest = await api.task(taskId);
-      setDetail(previous => latest.task.record_version >= previous.task.record_version
-        && (!previous.task.attempt_id || latest.task.attempt_id === previous.task.attempt_id) ? latest : previous);
-      setPreparation(previous => previous?.task_version === latest.task.record_version && previous.plan.plan_digest === latest.plan.plan_digest
-        && !latest.task.attempt_id ? previous : undefined);
-      return latest;
-    } catch (failure) {
+    try { return await readLatestTask(); }
+    catch (failure) {
       if (accessLost(failure)) deny();
       else setError(failure);
     }
   }
-  const { record, failure: pollError, refresh: refreshAttempt } = useAttemptRecord(api, taskId, attemptId, deny, () => void refreshTask());
+  const { record, failure: pollError, refresh: refreshAttempt } = useAttemptRecord(api, taskId, attemptId, deny, readLatestTask);
 
   const start = useExplicitWrite(
     (payload: StartPayload) => api.start(taskId, payload),
