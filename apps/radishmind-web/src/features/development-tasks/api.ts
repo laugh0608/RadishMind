@@ -239,7 +239,8 @@ export function createDevelopmentAPI(scope: ArtifactScope, signal: AbortSignal, 
         query: { request_id: requestId }, maxBytes: deliveryBytes,
       });
       checkRecord(data.record, scope, record.artifact_id);
-      assertBinding(data.request_id === requestId && data.record.bundle.digest === record.bundle.digest);
+      assertBinding(data.request_id === requestId && data.record.bundle.digest === record.bundle.digest
+        && data.record.request_id === record.request_id && data.record.saved_at === record.saved_at);
       return data;
     },
     receipt,

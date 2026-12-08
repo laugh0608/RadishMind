@@ -9,6 +9,11 @@ const fixture = (name: string) => JSON.parse(readFileSync(new URL("../../../scri
 const bundle = fixture("artifact.json");
 const event = fixture("cancel-trace.json")[0];
 const scope: ArtifactScope = bundle.scope;
+const savedRecord = {
+  schema_version: "development_artifact_record.v1", artifact_id: "devart_" + "a".repeat(32),
+  request_id: "save_review", saved_at: bundle.snapshot_at,
+  bundle: { ...bundle, origin: { ...bundle.origin, run_id: bundle.origin.task_id } },
+};
 const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json" } });
 const failure = (code: string) => (error: unknown) => error instanceof DevelopmentRequestError && error.code === code;
 
@@ -62,14 +67,9 @@ test("receipt reads stay on the original scope and reject malformed or crossed r
 
 test("save recovery checks the originating request even when two records have the same bundle", async () => {
   const { task_id, attempt_id } = bundle.origin;
-  const payload = { request_id: "save_review", expected_digest: bundle.digest };
-  const record = {
-    schema_version: "development_artifact_record.v1", artifact_id: "devart_" + "a".repeat(32),
-    request_id: payload.request_id, saved_at: bundle.snapshot_at,
-    bundle: { ...bundle, origin: { ...bundle.origin, run_id: task_id } },
-  };
+  const payload = { request_id: savedRecord.request_id, expected_digest: bundle.digest };
   const receipt = {
-    request_id: payload.request_id, task_id, attempt_id, artifact_id: record.artifact_id,
+    request_id: payload.request_id, task_id, attempt_id, artifact_id: savedRecord.artifact_id,
     request_digest: bundle.digest, operation: "save_artifact",
   };
   const root = `/v1/user-workspace/applications/${scope.application_id}/`;
@@ -78,16 +78,37 @@ test("save recovery checks the originating request even when two records have th
       assert.equal(options?.method, "GET");
       const path = String(target).split("?")[0];
       if (path === root + "development-requests/" + payload.request_id) return receiptResponse;
-      assert.equal(path, root + "development-artifacts/" + record.artifact_id);
+      assert.equal(path, root + "development-artifacts/" + savedRecord.artifact_id);
       assert.ok(recordResponse, "A missing receipt must stop recovery before reading the artifact");
       return recordResponse;
     },
   ).recoverSave(task_id, attempt_id, payload);
 
-  assert.deepEqual(await read(json(receipt), json(record)), record);
-  await assert.rejects(read(json(receipt), json({ ...record, request_id: "other_save" })), failure("contract"));
+  assert.deepEqual(await read(json(receipt), json(savedRecord)), savedRecord);
+  await assert.rejects(read(json(receipt), json({ ...savedRecord, request_id: "other_save" })), failure("contract"));
   await assert.rejects(read(json({}, 404)), (error: unknown) => error instanceof DevelopmentRequestError && error.status === 404);
   await assert.rejects(read(json(receipt), json({}, 404)), (error: unknown) => error instanceof DevelopmentRequestError && error.status === 403);
+});
+
+test("export requires the original save request and timestamp for the displayed package", async () => {
+  const exportRecord = (record: typeof savedRecord) => createDevelopmentAPI(
+    scope, new AbortController().signal, async (target, options) => {
+      const url = new URL(String(target), "http://localhost");
+      assert.equal(options?.method, "GET");
+      assert.equal(url.pathname, `/v1/user-workspace/applications/${scope.application_id}/development-artifacts/${savedRecord.artifact_id}/export`);
+      const requestId = url.searchParams.get("request_id");
+      assert.ok(requestId);
+      assert.match(requestId, /^web_[a-f0-9]{32}$/u);
+      return json({
+        schema_version: "development_artifact_export.v1", record, request_id: requestId,
+        exported_at: bundle.expires_at, digest: bundle.digest,
+      });
+    },
+  ).exportArtifact(savedRecord);
+
+  assert.deepEqual((await exportRecord(savedRecord)).record, savedRecord);
+  await assert.rejects(exportRecord({ ...savedRecord, request_id: "other_save" }), failure("contract"));
+  await assert.rejects(exportRecord({ ...savedRecord, saved_at: new Date(Date.parse(savedRecord.saved_at) + 1000).toISOString() }), failure("contract"));
 });
 
 test("bookmarks carry exact application-scoped identifiers and reject ambiguous targets", () => {
