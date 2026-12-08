@@ -36,7 +36,7 @@
 
 受控开发的有限真实单 Agent 价值复核等待获准模型窗口。窗口恢复后，先用可信宿主的 `ConnectDevelopmentNativeHTTP` 核对一个精确提供方和模型的非流式工具往返、实报用量和派发前完整输入上界。资格核对通过后，确认真实任务接线，以现有合成三文件 Go 任务为首个样本，记录质量、干预、失败与成本，据此决定团队投入。[价值复核点](features/workflow/controlled-software-development-team/implementation-and-evaluation-plan-v1.md#single-agent-value-review)
 
-原生 Linux x86-64 宿主当前无可用环境，列为待环境的本机兼容性验收。环境可用后，沿 `./start.sh workbench` 验证构建、初始化、Prompt / Workflow 固定响应与显式保存、运行中拒绝备份、停服、冷重启和新目录恢复。[工作台运行指南](platform/local-persistent-workbench-operations-v1.md#宿主机准备与启动)
+日常开发在本机 macOS 完善工作台和单 Agent 功能，受限执行所需的 Docker 容器按任务使用。功能完善、准备正式发布并转入长期维护时，再集中开展 Linux / Windows 宿主兼容。届时在原生 Linux x86-64 宿主沿 `./start.sh workbench` 验证构建、初始化、Prompt / Workflow 固定响应与显式保存、运行中拒绝备份、停服、冷重启和新目录恢复。[工作台运行指南](platform/local-persistent-workbench-operations-v1.md#宿主机准备与启动)
 
 Windows 11 ARM64 的 `pwsh ./start.ps1 workbench` 已验证同一技术链和正式 Web 静态分发。修复了 SQLite 盘符 URI 导致的初始化失败。[Windows ARM64 验收记录](devlogs/2026-W50.md#windows-arm64-acceptance)
 
@@ -58,7 +58,7 @@ Windows 11 ARM64 的 `pwsh ./start.ps1 workbench` 已验证同一技术链和正
 | --- | --- | --- |
 | 已交付 | Gateway 历史请求只读轨迹首批 | 现有详情可逐步查看已记录的 v3 计划、尝试、回退依据和结果 |
 | 下一受控开发阶段，待模型窗口 | 真实单 Agent 价值复核 | 恢复获准模型窗口，核对精确模型资格和完整输入上界，再记录有限任务的质量、干预、失败与成本 |
-| 兼容性验收，待环境 | 原生 Linux x86-64 本机工作台 | 目标宿主可用后，验证固定响应运行、显式保存、冷重启与新目录恢复 |
+| 发布准备期兼容性验收 | 原生 Linux x86-64 本机工作台 | 进入发布准备期后在目标宿主上，验证固定响应运行、显式保存、冷重启与新目录恢复 |
 | 已完成技术验收 | Windows 11 ARM64 PowerShell 本机工作台 | 固定响应、显式保存、并发备份拒绝、冷重启与新目录恢复已验证 |
 | 交付待办，暂缓 | 本机持久工作台独立使用 | 后续按指南验证独立用户首次与持续使用 |
 | 已完成 | 受控软件开发团队阶段 0 | 四项退出条件复评通过，冻结 SDK 在已确认的范围正式采用 |

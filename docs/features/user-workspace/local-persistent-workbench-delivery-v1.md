@@ -25,7 +25,7 @@
 | 结果保留 | 已有 Session / Turn、Run 与显式 Result Artifact | 清楚说明哪些正文保留、何时显式保存、如何重读；不把运行元数据误当完整答案 |
 | 交付方式 | 现有 Compose 包含 Platform 与旧 Console，尚不等于正式 Web 的完整交付 | 宿主机与 Docker 采用同一个工作台运行档；容器构建和运行需实际验收，不将本机容器等同共享部署 |
 
-以上能力仍属于开发测试态。新入口、统一配置与运维实现已落地；macOS 宿主机、`linux/arm64` 容器、OrbStack 仿真的 `linux/amd64` 容器与 Windows ARM64 PowerShell 已有实际运行证据。原生 Linux x86-64 宿主和独立用户证据仍待补齐。可执行接口见[工作台运行指南](../../platform/local-persistent-workbench-operations-v1.md)。
+以上能力仍属于开发测试态。新入口、统一配置与运维实现已落地；macOS 宿主机、`linux/arm64` 容器、OrbStack 仿真的 `linux/amd64` 容器与 Windows ARM64 PowerShell 已有实际运行证据。原生 Linux x86-64 宿主复验与 Windows 后续兼容纳入发布准备期。独立用户证据仍待补齐。可执行接口见[工作台运行指南](../../platform/local-persistent-workbench-operations-v1.md)。
 
 ## 首轮交付范围
 
