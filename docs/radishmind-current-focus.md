@@ -40,6 +40,8 @@
 
 日常开发在本机 macOS 完善工作台和单 Agent 功能，受限执行所需的 Docker 容器按任务使用。功能完善、准备正式发布并转入长期维护时，再集中开展 Linux / Windows 宿主兼容。届时在原生 Linux x86-64 宿主沿 `./start.sh workbench` 验证构建、初始化、Prompt / Workflow 固定响应与显式保存、运行中拒绝备份、停服、冷重启和新目录恢复。[工作台运行指南](platform/local-persistent-workbench-operations-v1.md#宿主机准备与启动)
 
+开发只用本机 macOS，优先完成当前可做的功能。本机不再提供 Windows / Linux UTM 虚拟机，待相应机器到位后再做原生兼容验收。特殊验证可用 Docker，移动端可复用本机已有的 Android / iOS 模拟器。每轮先检查可用空间，结束或中止后清理本轮容器、测试卷、绑定挂载目录中的测试数据，以及模拟器里的测试应用、数据和临时文件。保留共享卷、宿主原文件和已有模拟器。
+
 Windows 11 ARM64 的 `pwsh ./start.ps1 workbench` 已验证同一技术链和正式 Web 静态分发。修复了 SQLite 盘符 URI 导致的初始化失败。[Windows ARM64 验收记录](devlogs/2026-W50.md#windows-arm64-acceptance)
 
 工作台已接入公开合同的 16 个路由，包括尝试事件分页、临时候选预览和显式保存。隔离测试覆盖断线重读、序号断档、撤权、终止未确认、快照缺失或过期、摘要变化、幂等保存与重启后精确重读。执行仍需显式配置。[公开 HTTP 合同](contracts/development-task-delivery-v1.md#公开-http-面)
